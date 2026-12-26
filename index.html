@@ -30,8 +30,8 @@
       --gold: #c69c4e;
       --gold-deep: #9c742e;
       --gold-light: #e7c87e;
-      --ink: #162e24;
-      --ink-muted: #465f54;
+      --ink: #4a3419;
+      --ink-muted: #5a4020;
       --shadow-cta: 0 14px 30px -10px rgba(10, 56, 40, 0.34), 0 3px 10px -2px rgba(10, 56, 40, 0.14);
       --shadow-cta-sec: 0 10px 26px -10px rgba(11, 52, 38, 0.18), 0 2px 6px rgba(11, 52, 38, 0.06);
       --font-condensed: "Bodoni Moda", "Cinzel", Georgia, "Times New Roman", serif;
@@ -100,30 +100,21 @@
     /* Corner micro-labels */
     .corner-label {
       position: fixed;
-      top: max(22px, env(safe-area-inset-top));
-      min-height: 28px;
+      top: 46%;
       z-index: 10;
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
       pointer-events: none;
       font-family: var(--font-sans);
-      font-size: clamp(0.58rem, 0.66vw, 0.66rem);
-      font-weight: 600;
-      letter-spacing: 0.24em;
+      font-size: clamp(0.72rem, 1vw, 0.95rem);
+      font-weight: 500;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: var(--ink-muted);
-      line-height: 1;
+      color: #5a4020;
+      line-height: 1.35;
     }
 
-    .corner-left {
-      left: max(24px, env(safe-area-inset-left));
-    }
+    .corner-left { left: max(48px, env(safe-area-inset-left)); }
 
-    .corner-right {
-      right: max(24px, env(safe-area-inset-right));
-      gap: 8px;
-    }
+.corner-right { right: max(48px, env(safe-area-inset-right)); text-align: right; }
 
     .corner-rule {
       display: inline-block;
@@ -142,7 +133,7 @@
     /* Top-centre Great Wall-style condensed tall serif headline overlay */
     .editorial-header {
       position: fixed;
-      top: max(18px, env(safe-area-inset-top));
+      top: max(34px, env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
       z-index: 9;
@@ -151,33 +142,35 @@
       align-items: center;
       text-align: center;
       pointer-events: none;
-      width: min(92vw, 760px);
+      width: min(96vw, 1180px);
     }
 
     .eyebrow-stack {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      margin-bottom: clamp(6px, 1vh, 10px);
+      gap: 18px;
+      margin-bottom: clamp(8px, 1.4vh, 16px);
     }
 
     .eyebrow-primary {
       font-family: var(--font-sans);
-      font-size: clamp(0.62rem, 0.78vw, 0.74rem);
-      font-weight: 600;
-      letter-spacing: 0.30em;
+      font-size: clamp(0.72rem, 1vw, 0.95rem);
+      font-weight: 500;
+      letter-spacing: 0.62em;
+      padding-left: 0.62em;
       text-transform: uppercase;
-      color: var(--emerald-deep);
+      color: #5a4020;
     }
 
     .eyebrow-secondary {
       font-family: var(--font-sans);
-      font-size: clamp(0.54rem, 0.64vw, 0.62rem);
+      font-size: clamp(1rem, 1.9vw, 1.65rem);
       font-weight: 500;
-      letter-spacing: 0.36em;
+      letter-spacing: 0.42em;
+      padding-left: 0.42em;
       text-transform: uppercase;
-      color: var(--gold-deep);
+      color: #5a4020;
     }
 
     .hero-title-wrap {
@@ -185,73 +178,62 @@
       display: flex;
       align-items: flex-start;
       justify-content: center;
-      height: clamp(66px, 12.2vh, 122px);
+      height: clamp(170px, 25.5vh, 255px);
       overflow: visible;
     }
 
     .hero-title {
       font-family: var(--font-condensed);
       font-optical-sizing: auto;
-      font-weight: 600;
-      font-size: clamp(3.3rem, 7.6vw, 6.1rem);
-      line-height: 0.88;
-      letter-spacing: 0.04em;
+      font-weight: 500;
+      font-size: clamp(7rem, 17vw, 15.5rem);
+      line-height: 0.82;
+      letter-spacing: 0.01em;
       text-transform: uppercase;
       white-space: nowrap;
-      color: var(--emerald-deep);
-      background: linear-gradient(180deg, #105c43 0%, #0a4230 62%, #062f22 100%);
+      color: #4a3419;
+      background: linear-gradient(180deg, #543b1c 0%, #463014 100%);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      transform: scaleX(0.74) scaleY(1.32);
+      transform: scaleX(0.72) scaleY(1.18);
       transform-origin: center top;
       filter: drop-shadow(0 1px 0 rgba(255, 250, 238, 0.8));
     }
 
     .hero-subtitle {
-      margin-top: clamp(2px, 0.5vh, 6px);
+      margin-top: clamp(10px, 2vh, 22px);
       display: inline-flex;
       align-items: center;
       gap: 12px;
-      font-family: var(--font-display);
-      font-size: clamp(0.68rem, 0.92vw, 0.86rem);
+      font-family: var(--font-sans);
+      font-size: clamp(0.9rem, 1.55vw, 1.35rem);
       font-weight: 500;
-      letter-spacing: 0.46em;
-      padding-left: 0.46em; /* visually balance trailing letter-spacing */
+      letter-spacing: 0.78em;
+      padding-left: 0.78em; /* visually balance trailing letter-spacing */
       text-transform: uppercase;
       color: var(--ink);
     }
 
-    .hero-subtitle::before,
-    .hero-subtitle::after {
-      content: "";
-      display: inline-block;
-      width: clamp(20px, 3vw, 44px);
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(198, 156, 78, 0.78));
-    }
-
-    .hero-subtitle::after {
-      background: linear-gradient(90deg, rgba(198, 156, 78, 0.78), transparent);
-    }
+    .hero-subtitle::before,.hero-subtitle::after{content:none}
 
     /* Bottom-left vertical editorial pillars */
     .pillars-stack {
       position: fixed;
-      left: max(24px, env(safe-area-inset-left));
-      bottom: max(24px, env(safe-area-inset-bottom));
+      left: max(48px, env(safe-area-inset-left));
+      bottom: max(42px, env(safe-area-inset-bottom));
       z-index: 10;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 7px;
       pointer-events: none;
       font-family: var(--font-sans);
-      font-size: clamp(0.56rem, 0.64vw, 0.62rem);
-      font-weight: 600;
-      letter-spacing: 0.28em;
+      font-size: clamp(0.72rem, 1vw, 0.92rem);
+      font-weight: 500;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--emerald-deep);
-      opacity: 0.78;
+      color: #5a4020;
+      opacity: 1;
     }
 
     .pillars-stack span {
@@ -261,14 +243,9 @@
       line-height: 1.25;
     }
 
-    .pillars-stack span::before {
-      content: "";
-      width: 10px;
-      height: 1px;
-      background: var(--gold);
-      opacity: 0.9;
-      flex-shrink: 0;
-    }
+    .pillars-stack span::before{content:none}
+    .pillars-stack .pillar-rule{width:1px;height:34px;background:#8a6a3a;margin:8px 0 4px}
+    .pillars-stack .pillar-loc{margin-top:6px;letter-spacing:.04em}
 
     /* Bottom-centre 2-button dock (ONLY Book a Visit + Get Directions) */
     .bottom-dock {
@@ -288,13 +265,13 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 12px 22px;
+      padding: 15px 30px;
       border-radius: 999px;
       font-family: var(--font-sans);
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      text-transform: none;
       text-decoration: none;
       white-space: nowrap;
       transition:
@@ -330,9 +307,9 @@
     }
 
     .cta-secondary {
-      background: rgba(252, 249, 242, 0.88);
-      color: var(--emerald-deep);
-      border: 1px solid rgba(11, 74, 54, 0.22);
+      background: linear-gradient(135deg,#e8c87e,#c69c4e);
+      color: #3d2a10;
+      border: 1px solid rgba(156,116,46,.55);
       box-shadow: var(--shadow-cta-sec);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -359,7 +336,7 @@
     }
 
     /* Subtle drag hint micro-caption tucked bottom-right */
-    .drag-hint {
+    .drag-hint { display:none !important;
       position: fixed;
       right: max(24px, env(safe-area-inset-right));
       bottom: max(26px, env(safe-area-inset-bottom));
@@ -530,7 +507,7 @@
         gap: 4px;
       }
 
-      .drag-hint {
+      .drag-hint { display:none !important;
         right: max(16px, env(safe-area-inset-right));
         bottom: max(79px, calc(env(safe-area-inset-bottom) + 67px));
         font-size: 0.5rem;
@@ -558,6 +535,20 @@
       }
     }
 
+    @media (max-width: 640px) {
+      .editorial-header{top:22px}
+      .eyebrow-stack{gap:8px}
+      .eyebrow-primary{font-size:.58rem;letter-spacing:.42em;padding-left:.42em}
+      .eyebrow-secondary{font-size:.92rem;letter-spacing:.34em;padding-left:.34em}
+      .hero-title-wrap{height:112px}
+      .hero-title{font-size:6.2rem;transform:scaleX(.72) scaleY(1.15)}
+      .hero-subtitle{font-size:.78rem;letter-spacing:.52em;padding-left:.52em;margin-top:8px}
+      .corner-label{top:38%;font-size:.58rem}
+      .corner-left{left:16px}.corner-right{right:16px}
+      .pillars-stack{left:16px;bottom:84px;font-size:.58rem}
+      .pillars-stack .pillar-rule{height:20px}
+      .cta-btn{font-size:.78rem;padding:13px 10px}
+    }
     @media (prefers-reduced-motion: reduce) {
       .drag-hint,
       .cta-btn {
@@ -567,15 +558,8 @@
   </style>
 </head>
 <body>
-  <div class="corner-label corner-left" aria-label="1 Gram Gold">
-    <img class="brand-logo" src="assets/logo.svg" alt="Paras NX gold monogram" width="28" height="28" />
-    <span>1 Gram Gold</span>
-  </div>
-
-  <div class="corner-label corner-right" aria-label="Flagship Showroom">
-    <span class="corner-rule" aria-hidden="true"></span>
-    <span>Flagship Showroom</span>
-  </div>
+  <div class="corner-label corner-left" aria-label="1 Gram Gold">1 Gram<br />Gold</div>
+  <div class="corner-label corner-right" aria-label="Flagship Showroom">Flagship<br />Showroom</div>
 
   <header class="editorial-header" aria-label="Paras NX Hi Gold Begum Bazar">
     <div class="eyebrow-stack">
@@ -601,6 +585,8 @@
     <span>Heritage</span>
     <span>Craft</span>
     <span>Trust</span>
+    <span class="pillar-rule" aria-hidden="true"></span>
+    <span class="pillar-loc">Begum Bazar, Hyderabad</span>
   </aside>
 
   <div class="drag-hint" id="hint-chip" aria-hidden="true">
@@ -615,6 +601,20 @@
   <footer class="bottom-dock" aria-label="Showroom actions">
     <a
       class="cta-btn cta-primary"
+      href="https://www.google.com/maps/search/?api=1&amp;query=Paras+NX+Hi+Gold+Begum+Bazar+Hyderabad"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Get directions to Paras NX Hi Gold in Begum Bazar, Hyderabad"
+    >
+      <!-- Phosphor-style MapPin inline SVG -->
+      <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="128" cy="104" r="32" />
+        <path d="M208 104c0 72-80 128-80 128s-80-56-80-128a80 80 0 0 1 160 0Z" />
+      </svg>
+      <span>Get Directions</span>
+    </a>
+    <a
+      class="cta-btn cta-secondary"
       href="https://wa.me/919515232063?text=Hello%20Paras%20NX%20%C2%B7%20Hi%20Gold%2C%20I%20would%20like%20to%20book%20a%20visit%20to%20your%20Begum%20Bazar%20showroom%20in%20Hyderabad."
       target="_blank"
       rel="noopener noreferrer"
@@ -629,20 +629,6 @@
         <path d="M92 152l24 24 48-48" />
       </svg>
       <span>Book a Visit</span>
-    </a>
-    <a
-      class="cta-btn cta-secondary"
-      href="https://www.google.com/maps/search/?api=1&amp;query=Paras+NX+Hi+Gold+Begum+Bazar+Hyderabad"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Get directions to Paras NX Hi Gold in Begum Bazar, Hyderabad"
-    >
-      <!-- Phosphor-style MapPin inline SVG -->
-      <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="128" cy="104" r="32" />
-        <path d="M208 104c0 72-80 128-80 128s-80-56-80-128a80 80 0 0 1 160 0Z" />
-      </svg>
-      <span>Get Directions</span>
     </a>
   </footer>
 
