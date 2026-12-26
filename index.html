@@ -13,7 +13,7 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+        "three": "./assets/three.module.js"
       }
     }
   </script>
@@ -133,7 +133,7 @@
     /* Top-centre Great Wall-style condensed tall serif headline overlay */
     .editorial-header {
       position: fixed;
-      top: max(34px, env(safe-area-inset-top));
+      top: max(30px, env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
       z-index: 9;
@@ -149,7 +149,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 18px;
+      gap: 24px;
       margin-bottom: clamp(8px, 1.4vh, 16px);
     }
 
@@ -178,7 +178,7 @@
       display: flex;
       align-items: flex-start;
       justify-content: center;
-      height: clamp(170px, 25.5vh, 255px);
+      height: clamp(240px, 33vh, 330px);
       overflow: visible;
     }
 
@@ -186,7 +186,7 @@
       font-family: var(--font-condensed);
       font-optical-sizing: auto;
       font-weight: 500;
-      font-size: clamp(7rem, 17vw, 15.5rem);
+      font-size: clamp(9rem, 19.5vw, 17.5rem);
       line-height: 0.82;
       letter-spacing: 0.01em;
       text-transform: uppercase;
@@ -196,13 +196,13 @@
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      transform: scaleX(0.72) scaleY(1.18);
+      transform: scaleX(0.66) scaleY(1.30);
       transform-origin: center top;
       filter: drop-shadow(0 1px 0 rgba(255, 250, 238, 0.8));
     }
 
     .hero-subtitle {
-      margin-top: clamp(10px, 2vh, 22px);
+      margin-top: clamp(14px, 2.4vh, 26px);
       display: inline-flex;
       align-items: center;
       gap: 12px;
@@ -221,7 +221,7 @@
     .pillars-stack {
       position: fixed;
       left: max(48px, env(safe-area-inset-left));
-      bottom: max(42px, env(safe-area-inset-bottom));
+      bottom: max(64px, env(safe-area-inset-bottom));
       z-index: 10;
       display: flex;
       flex-direction: column;
@@ -817,8 +817,8 @@
       } else {
         // Desktop landscape (1440x900 etc.): cinematic hero scale cleanly below VISIT US / OF HYDERABAD.
         camera.fov = 34;
-        responsiveBaseDist = 18.2;
-        baseCamTarget.set(0, 15.90, 0.22);
+        responsiveBaseDist = 19.0;
+        baseCamTarget.set(-2.95, 16.35, 0.22);
       }
       camera.updateProjectionMatrix();
     }
@@ -934,10 +934,10 @@
     const globeCoreGeo = new THREE.SphereGeometry(R - 0.045, 96, 64);
     const globeCoreMat = new THREE.ShaderMaterial({
       uniforms: {
-        uTopColor: { value: new THREE.Color('#eef4f0') },
-        uMidColor: { value: new THREE.Color('#dce9e3') },
-        uDeepColor: { value: new THREE.Color('#c8ddd5') },
-        uLimbColor: { value: new THREE.Color('#a8cabd') },
+        uTopColor: { value: new THREE.Color('#f8f4e9') },
+        uMidColor: { value: new THREE.Color('#f0eee0') },
+        uDeepColor: { value: new THREE.Color('#e3e7d6') },
+        uLimbColor: { value: new THREE.Color('#bcd6c4') },
         uLightDir: { value: new THREE.Vector3(0.46, 0.78, 0.42).normalize() },
       },
       vertexShader: `
@@ -2558,7 +2558,7 @@
       side: THREE.BackSide,
       uniforms: {
         uRimColor: { value: new THREE.Color('#c5dbd2') },
-        uBaseShade: { value: new THREE.Color('#7ca395') },
+        uBaseShade: { value: new THREE.Color('#2e9e6b') },
       },
       vertexShader: `
         varying vec3 vNormalW;
@@ -2599,9 +2599,9 @@
       depthWrite: false,
       side: THREE.FrontSide,
       uniforms: {
-        uEdgeTint: { value: new THREE.Color('#a4c9ba') },
+        uEdgeTint: { value: new THREE.Color('#5fd68f') },
         uEdgeHighlight: { value: new THREE.Color('#eef6f2') },
-        uBaseTint: { value: new THREE.Color('#6f9888') },
+        uBaseTint: { value: new THREE.Color('#1f9d63') },
         uSpecDir: { value: new THREE.Vector3(-0.52, 0.72, 0.46).normalize() },
       },
       vertexShader: `
@@ -2653,8 +2653,8 @@
           // Delicate thickness shading strictly at very base of glass bell
           float baseLip = smoothstep(0.14, 0.0, vHeightT);
 
-          float alpha = 0.014 + fresSoft * 0.25 + fresThin * 0.28 + baseLip * 0.11 + longStreak * 0.62 + specRight * 0.48 + specKey * 0.45;
-          alpha = clamp(alpha, 0.0, 0.46);
+          float alpha = 0.10 + fresSoft * 0.25 + fresThin * 0.28 + baseLip * 0.11 + longStreak * 0.62 + specRight * 0.48 + specKey * 0.45;
+          alpha = clamp(alpha, 0.0, 0.62);
 
           vec3 col = mix(uEdgeTint, uBaseTint, baseLip * 0.62);
           col = mix(col, uEdgeHighlight, clamp(fresThin * 0.75 + fresSoft * 0.22, 0.0, 1.0));
@@ -2840,7 +2840,7 @@
     const domeTextMesh = new THREE.Mesh(domeTextGeo, domeTextMat);
     domeTextMesh.rotation.y = -HERO_YAW * 0.85;
     domeTextMesh.renderOrder = 10;
-    siteGroup.add(domeTextMesh);
+    domeTextMesh.visible = false; siteGroup.add(domeTextMesh);
 
     // Ensure Cinzel webfont finishes loading, then crisp-redraw canvas textures
     if (document.fonts && document.fonts.ready) {
