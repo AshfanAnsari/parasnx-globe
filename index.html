@@ -13,7 +13,7 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+        "three": "./assets/three.module.js"
       }
     }
   </script>
@@ -30,8 +30,8 @@
       --gold: #c69c4e;
       --gold-deep: #9c742e;
       --gold-light: #e7c87e;
-      --ink: #162e24;
-      --ink-muted: #465f54;
+      --ink: #4a3419;
+      --ink-muted: #5a4020;
       --shadow-cta: 0 14px 30px -10px rgba(10, 56, 40, 0.34), 0 3px 10px -2px rgba(10, 56, 40, 0.14);
       --shadow-cta-sec: 0 10px 26px -10px rgba(11, 52, 38, 0.18), 0 2px 6px rgba(11, 52, 38, 0.06);
       --font-condensed: "Bodoni Moda", "Cinzel", Georgia, "Times New Roman", serif;
@@ -51,7 +51,8 @@
       height: 100dvh;
       overflow: hidden;
       background:
-        radial-gradient(ellipse 88% 72% at 50% 24%, #fcfaf4 0%, #f5efe2 48%, #e6ede6 86%, #d9e5dc 100%);
+        radial-gradient(ellipse 75% 55% at 50% 42%, rgba(190,205,190,.55) 0%, rgba(90,110,100,.25) 45%, transparent 72%),
+        linear-gradient(180deg, #d3ccbd 0%, #a9a894 18%, #5d6d63 38%, #223a33 62%, #081713 100%);
       color: var(--ink);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
@@ -67,7 +68,7 @@
       pointer-events: none;
       z-index: 2;
       background:
-        radial-gradient(ellipse 98% 92% at 50% 46%, transparent 56%, rgba(16, 44, 34, 0.085) 100%);
+        radial-gradient(ellipse 98% 92% at 50% 46%, transparent 52%, rgba(0,0,0,.38) 100%);
     }
 
     main {
@@ -100,30 +101,21 @@
     /* Corner micro-labels */
     .corner-label {
       position: fixed;
-      top: max(22px, env(safe-area-inset-top));
-      min-height: 28px;
+      top: 39%;
       z-index: 10;
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
       pointer-events: none;
       font-family: var(--font-sans);
-      font-size: clamp(0.58rem, 0.66vw, 0.66rem);
-      font-weight: 600;
-      letter-spacing: 0.24em;
+      font-size: clamp(0.72rem, 1vw, 0.95rem);
+      font-weight: 500;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: var(--ink-muted);
-      line-height: 1;
+      color: #5a4020;
+      line-height: 1.35;
     }
 
-    .corner-left {
-      left: max(24px, env(safe-area-inset-left));
-    }
+    .corner-left { left: max(48px, env(safe-area-inset-left)); }
 
-    .corner-right {
-      right: max(24px, env(safe-area-inset-right));
-      gap: 8px;
-    }
+.corner-right { right: max(48px, env(safe-area-inset-right)); text-align: right; }
 
     .corner-rule {
       display: inline-block;
@@ -142,7 +134,7 @@
     /* Top-centre Great Wall-style condensed tall serif headline overlay */
     .editorial-header {
       position: fixed;
-      top: max(18px, env(safe-area-inset-top));
+      top: max(30px, env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
       z-index: 9;
@@ -151,33 +143,47 @@
       align-items: center;
       text-align: center;
       pointer-events: none;
-      width: min(92vw, 760px);
+      width: min(96vw, 1180px);
     }
 
     .eyebrow-stack {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      margin-bottom: clamp(6px, 1vh, 10px);
+      gap: 24px;
+      margin-bottom: clamp(8px, 1.4vh, 16px);
     }
 
     .eyebrow-primary {
       font-family: var(--font-sans);
-      font-size: clamp(0.62rem, 0.78vw, 0.74rem);
-      font-weight: 600;
-      letter-spacing: 0.30em;
+      font-size: clamp(0.72rem, 1vw, 0.95rem);
+      font-weight: 500;
+      letter-spacing: 0.62em;
+      padding-left: 0.62em;
       text-transform: uppercase;
-      color: var(--emerald-deep);
+      color: #5a4020;
     }
 
     .eyebrow-secondary {
       font-family: var(--font-sans);
-      font-size: clamp(0.54rem, 0.64vw, 0.62rem);
+      font-size: clamp(1rem, 1.9vw, 1.65rem);
       font-weight: 500;
-      letter-spacing: 0.36em;
+      letter-spacing: 0.42em;
+      padding-left: 0.42em;
       text-transform: uppercase;
-      color: var(--gold-deep);
+      color: #5a4020;
+    }
+
+    /* VISIT US = background mountains: BEHIND the globe canvas (z 1),
+       so dome/building/globe occlude the lower letterforms. */
+    .bg-words {
+      position: fixed;
+      top: 13vh;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 0;
+      pointer-events: none;
+      text-align: center;
     }
 
     .hero-title-wrap {
@@ -185,73 +191,67 @@
       display: flex;
       align-items: flex-start;
       justify-content: center;
-      height: clamp(66px, 12.2vh, 122px);
       overflow: visible;
     }
 
     .hero-title {
       font-family: var(--font-condensed);
       font-optical-sizing: auto;
-      font-weight: 600;
-      font-size: clamp(3.3rem, 7.6vw, 6.1rem);
-      line-height: 0.88;
-      letter-spacing: 0.04em;
+      font-weight: 500;
+      font-size: clamp(11rem, 27vw, 27rem);
+      line-height: 0.82;
+      letter-spacing: 0.01em;
       text-transform: uppercase;
       white-space: nowrap;
-      color: var(--emerald-deep);
-      background: linear-gradient(180deg, #105c43 0%, #0a4230 62%, #062f22 100%);
+      color: #4a3419;
+      background: linear-gradient(180deg, #543b1c 0%, #463014 100%);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      transform: scaleX(0.74) scaleY(1.32);
+      transform: scaleX(0.62) scaleY(1.38);
       transform-origin: center top;
       filter: drop-shadow(0 1px 0 rgba(255, 250, 238, 0.8));
     }
 
     .hero-subtitle {
-      margin-top: clamp(2px, 0.5vh, 6px);
+      position: fixed;
+      top: 47.5vh;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9;
+      pointer-events: none;
+      white-space: nowrap;
       display: inline-flex;
       align-items: center;
       gap: 12px;
-      font-family: var(--font-display);
-      font-size: clamp(0.68rem, 0.92vw, 0.86rem);
+      font-family: var(--font-sans);
+      font-size: clamp(0.9rem, 1.55vw, 1.35rem);
       font-weight: 500;
-      letter-spacing: 0.46em;
-      padding-left: 0.46em; /* visually balance trailing letter-spacing */
+      letter-spacing: 0.78em;
+      padding-left: 0.78em; /* visually balance trailing letter-spacing */
       text-transform: uppercase;
       color: var(--ink);
     }
 
-    .hero-subtitle::before,
-    .hero-subtitle::after {
-      content: "";
-      display: inline-block;
-      width: clamp(20px, 3vw, 44px);
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(198, 156, 78, 0.78));
-    }
-
-    .hero-subtitle::after {
-      background: linear-gradient(90deg, rgba(198, 156, 78, 0.78), transparent);
-    }
+    .hero-subtitle::before,.hero-subtitle::after{content:none}
 
     /* Bottom-left vertical editorial pillars */
     .pillars-stack {
       position: fixed;
-      left: max(24px, env(safe-area-inset-left));
-      bottom: max(24px, env(safe-area-inset-bottom));
+      left: max(48px, env(safe-area-inset-left));
+      bottom: max(64px, env(safe-area-inset-bottom));
       z-index: 10;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 7px;
       pointer-events: none;
       font-family: var(--font-sans);
-      font-size: clamp(0.56rem, 0.64vw, 0.62rem);
-      font-weight: 600;
-      letter-spacing: 0.28em;
+      font-size: clamp(0.72rem, 1vw, 0.92rem);
+      font-weight: 500;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--emerald-deep);
-      opacity: 0.78;
+      color: #5a4020;
+      opacity: 1;
     }
 
     .pillars-stack span {
@@ -261,14 +261,9 @@
       line-height: 1.25;
     }
 
-    .pillars-stack span::before {
-      content: "";
-      width: 10px;
-      height: 1px;
-      background: var(--gold);
-      opacity: 0.9;
-      flex-shrink: 0;
-    }
+    .pillars-stack span::before{content:none}
+    .pillars-stack .pillar-rule{width:1px;height:34px;background:#8a6a3a;margin:8px 0 4px}
+    .pillars-stack .pillar-loc{margin-top:6px;letter-spacing:.04em}
 
     /* Bottom-centre 2-button dock (ONLY Book a Visit + Get Directions) */
     .bottom-dock {
@@ -288,13 +283,13 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 12px 22px;
+      padding: 15px 30px;
       border-radius: 999px;
       font-family: var(--font-sans);
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      text-transform: none;
       text-decoration: none;
       white-space: nowrap;
       transition:
@@ -330,9 +325,9 @@
     }
 
     .cta-secondary {
-      background: rgba(252, 249, 242, 0.88);
-      color: var(--emerald-deep);
-      border: 1px solid rgba(11, 74, 54, 0.22);
+      background: linear-gradient(135deg,#e8c87e,#c69c4e);
+      color: #3d2a10;
+      border: 1px solid rgba(156,116,46,.55);
       box-shadow: var(--shadow-cta-sec);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -359,7 +354,7 @@
     }
 
     /* Subtle drag hint micro-caption tucked bottom-right */
-    .drag-hint {
+    .drag-hint { display:none !important;
       position: fixed;
       right: max(24px, env(safe-area-inset-right));
       bottom: max(26px, env(safe-area-inset-bottom));
@@ -530,7 +525,7 @@
         gap: 4px;
       }
 
-      .drag-hint {
+      .drag-hint { display:none !important;
         right: max(16px, env(safe-area-inset-right));
         bottom: max(79px, calc(env(safe-area-inset-bottom) + 67px));
         font-size: 0.5rem;
@@ -558,6 +553,50 @@
       }
     }
 
+    @media (max-width: 640px) {
+      .editorial-header{top:22px}
+      .eyebrow-stack{gap:8px}
+      .eyebrow-primary{font-size:.58rem;letter-spacing:.42em;padding-left:.42em}
+      .eyebrow-secondary{font-size:.92rem;letter-spacing:.34em;padding-left:.34em}
+      .bg-words{top:14.5vh}
+      .hero-title{font-size:29vw;transform:scaleX(.70) scaleY(1.45)}
+      .hero-subtitle{top:31.5vh;font-size:.78rem;letter-spacing:.52em;padding-left:.52em}
+      .corner-label{top:36%;font-size:.58rem}
+      .corner-left{left:16px}.corner-right{right:16px}
+      .pillars-stack{left:16px;bottom:84px;font-size:.58rem}
+      .pillars-stack .pillar-rule{height:20px}
+      .cta-btn{font-size:.78rem;padding:13px 10px}
+    }
+
+    /* Screenshot layout: PARAS NX huge background, globe foreground, cards, no navbar */
+    .bg-words{top:15vh;left:2.5vw;transform:none;text-align:left}
+    .hero-title{font-family:var(--font-sans);font-weight:500;font-size:12.6vw;letter-spacing:-.035em;line-height:.95;color:#0c2d26;background:none;-webkit-text-fill-color:#0c2d26;transform:scaleX(.84);transform-origin:left top;filter:none}
+    .info-cards{position:fixed;top:17.5vh;right:3vw;z-index:10;display:flex;gap:12px}
+    .info-card{width:13.2vw;min-width:168px;border-radius:14px;padding:18px;text-decoration:none;display:block;box-shadow:0 18px 40px rgba(0,0,0,.22)}
+    .info-card.light{background:#f4f4f1;color:#101613}
+    .info-card.dark{background:rgba(38,42,40,.82);color:#f2f2ee;backdrop-filter:blur(10px)}
+    .info-card .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .info-card h2{font-size:15px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;line-height:1.25}
+    .info-card p{margin-top:26px;font-size:13px;opacity:.72}
+    .card-icon{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;flex-shrink:0}
+    .light .card-icon{background:#111;color:#fff}.dark .card-icon{background:#e8e8e2;color:#111}
+    .visit-copy{position:fixed;left:3vw;bottom:5.5vh;z-index:10;color:#fff;pointer-events:none}
+    .visit-copy h2{font-size:clamp(24px,2.3vw,36px);font-weight:500;letter-spacing:-.01em}
+    .visit-copy p{margin-top:7px;font-size:14px;color:rgba(255,255,255,.74)}
+    .explore-pill{position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);z-index:10;display:inline-flex;align-items:center;gap:16px;background:#f5f5f1;color:#111;border-radius:999px;padding:9px 10px 9px 24px;text-decoration:none;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 16px 36px rgba(0,0,0,.3)}
+    .explore-pill span:last-child{width:34px;height:34px;border-radius:50%;background:#0d0f0e;color:#fff;display:grid;place-items:center;font-size:16px}
+    .loc-copy{position:fixed;right:3vw;bottom:6vh;z-index:10;color:rgba(255,255,255,.82);font-size:13px;pointer-events:none}
+    @media (max-width:640px){
+      .bg-words{top:6vh;left:4vw}
+      .hero-title{font-size:17.5vw}
+      .info-cards{top:19vh;right:4vw;left:4vw;gap:10px}
+      .info-card{flex:1;width:auto;min-width:0;padding:14px}
+      .info-card p{margin-top:16px;font-size:12px}
+      .visit-copy{left:5vw;bottom:118px}
+      .visit-copy h2{font-size:27px}
+      .explore-pill{bottom:34px;white-space:nowrap;font-size:11px;padding-left:20px}
+      .loc-copy{right:5vw;bottom:92px;font-size:12px}
+    }
     @media (prefers-reduced-motion: reduce) {
       .drag-hint,
       .cta-btn {
@@ -567,26 +606,22 @@
   </style>
 </head>
 <body>
-  <div class="corner-label corner-left" aria-label="1 Gram Gold">
-    <img class="brand-logo" src="assets/logo.svg" alt="Paras NX gold monogram" width="28" height="28" />
-    <span>1 Gram Gold</span>
-  </div>
-
-  <div class="corner-label corner-right" aria-label="Flagship Showroom">
-    <span class="corner-rule" aria-hidden="true"></span>
-    <span>Flagship Showroom</span>
-  </div>
-
-  <header class="editorial-header" aria-label="Paras NX Hi Gold Begum Bazar">
-    <div class="eyebrow-stack">
-      <span class="eyebrow-primary">PARAS NX &middot; HI GOLD</span>
-      <span class="eyebrow-secondary">BEGUM BAZAR</span>
-    </div>
+  <div class="bg-words">
     <div class="hero-title-wrap">
-      <h1 class="hero-title">VISIT US</h1>
+      <h1 class="hero-title">PARAS NX</h1>
     </div>
-    <p class="hero-subtitle">OF HYDERABAD</p>
-  </header>
+  </div>
+
+  <div class="info-cards">
+    <a class="info-card light" href="https://wa.me/919515232063?text=Hello%20Paras%20NX%2C%20I%20would%20like%20to%20book%20a%20visit." target="_blank" rel="noopener noreferrer" aria-label="Book a visit on WhatsApp">
+      <div class="card-top"><h2>1 Gram<br />Gold</h2><span class="card-icon">&#8599;</span></div>
+      <p>Flagship Showroom</p>
+    </a>
+    <a class="info-card dark" href="https://www.google.com/maps/search/?api=1&amp;query=Paras+NX+Hi+Gold+Begum+Bazar+Hyderabad" target="_blank" rel="noopener noreferrer" aria-label="Get directions">
+      <div class="card-top"><h2>Begum<br />Bazar</h2><span class="card-icon">&#8599;</span></div>
+      <p>Hyderabad</p>
+    </a>
+  </div>
 
   <main>
     <canvas
@@ -597,54 +632,12 @@
     <div class="vignette" aria-hidden="true"></div>
   </main>
 
-  <aside class="pillars-stack" aria-label="Brand pillars">
-    <span>Heritage</span>
-    <span>Craft</span>
-    <span>Trust</span>
-  </aside>
-
-  <div class="drag-hint" id="hint-chip" aria-hidden="true">
-    <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M56 128H200" />
-      <path d="M88 96L56 128L88 160" />
-      <path d="M168 96L200 128L168 160" />
-    </svg>
-    <span>Drag</span>
+  <div class="visit-copy">
+    <h2>Visit us in Hyderabad</h2>
+    <p>Experience the heritage of 1 gram gold jewelry.</p>
   </div>
-
-  <footer class="bottom-dock" aria-label="Showroom actions">
-    <a
-      class="cta-btn cta-primary"
-      href="https://wa.me/919515232063?text=Hello%20Paras%20NX%20%C2%B7%20Hi%20Gold%2C%20I%20would%20like%20to%20book%20a%20visit%20to%20your%20Begum%20Bazar%20showroom%20in%20Hyderabad."
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Book a visit to Paras NX on WhatsApp"
-    >
-      <!-- Phosphor-style CalendarCheck inline SVG -->
-      <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="40" y="40" width="176" height="176" rx="16" />
-        <line x1="176" y1="24" x2="176" y2="56" />
-        <line x1="80" y1="24" x2="80" y2="56" />
-        <line x1="40" y1="88" x2="216" y2="88" />
-        <path d="M92 152l24 24 48-48" />
-      </svg>
-      <span>Book a Visit</span>
-    </a>
-    <a
-      class="cta-btn cta-secondary"
-      href="https://www.google.com/maps/search/?api=1&amp;query=Paras+NX+Hi+Gold+Begum+Bazar+Hyderabad"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Get directions to Paras NX Hi Gold in Begum Bazar, Hyderabad"
-    >
-      <!-- Phosphor-style MapPin inline SVG -->
-      <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="128" cy="104" r="32" />
-        <path d="M208 104c0 72-80 128-80 128s-80-56-80-128a80 80 0 0 1 160 0Z" />
-      </svg>
-      <span>Get Directions</span>
-    </a>
-  </footer>
+  <a class="explore-pill" href="https://www.google.com/maps/search/?api=1&amp;query=Paras+NX+Hi+Gold+Begum+Bazar+Hyderabad" target="_blank" rel="noopener noreferrer"><span>Explore Showroom</span><span>&#8599;</span></a>
+  <div class="loc-copy">Begum Bazar, Hyderabad</div>
 
   <div class="webgl-fallback" id="webgl-fallback" role="alert">
     <div class="fallback-card">
@@ -819,20 +812,20 @@
         camera.fov = 42;
         const vTan = Math.tan((camera.fov * Math.PI) / 360);
         const hTan = vTan * aspect;
-        const desiredHalfW = 4.10;
-        responsiveBaseDist = Math.max(21.4, desiredHalfW / Math.max(0.12, hTan));
-        baseCamTarget.set(0, 15.65, 0.24);
+        const desiredHalfW = 3.35;
+        responsiveBaseDist = Math.max(17.6, desiredHalfW / Math.max(0.12, hTan));
+        baseCamTarget.set(0, 15.95, 0.24);
       } else if (aspect < 1.15) {
         camera.fov = 38;
         const vTan = Math.tan((camera.fov * Math.PI) / 360);
         const hTan = vTan * aspect;
-        responsiveBaseDist = Math.max(19.2, 5.2 / Math.max(0.18, hTan));
+        responsiveBaseDist = Math.max(16.8, 4.6 / Math.max(0.18, hTan));
         baseCamTarget.set(0, 15.85, 0.24);
       } else {
         // Desktop landscape (1440x900 etc.): cinematic hero scale cleanly below VISIT US / OF HYDERABAD.
         camera.fov = 34;
-        responsiveBaseDist = 18.2;
-        baseCamTarget.set(0, 15.90, 0.22);
+        responsiveBaseDist = 17.6;
+        baseCamTarget.set(0, 16.0, 0.22);
       }
       camera.updateProjectionMatrix();
     }
@@ -948,10 +941,10 @@
     const globeCoreGeo = new THREE.SphereGeometry(R - 0.045, 96, 64);
     const globeCoreMat = new THREE.ShaderMaterial({
       uniforms: {
-        uTopColor: { value: new THREE.Color('#eef4f0') },
-        uMidColor: { value: new THREE.Color('#dce9e3') },
-        uDeepColor: { value: new THREE.Color('#c8ddd5') },
-        uLimbColor: { value: new THREE.Color('#a8cabd') },
+        uTopColor: { value: new THREE.Color('#6d8a7c') },
+        uMidColor: { value: new THREE.Color('#38564c') },
+        uDeepColor: { value: new THREE.Color('#142b25') },
+        uLimbColor: { value: new THREE.Color('#86a894') },
         uLightDir: { value: new THREE.Vector3(0.46, 0.78, 0.42).normalize() },
       },
       vertexShader: `
@@ -2572,7 +2565,7 @@
       side: THREE.BackSide,
       uniforms: {
         uRimColor: { value: new THREE.Color('#c5dbd2') },
-        uBaseShade: { value: new THREE.Color('#7ca395') },
+        uBaseShade: { value: new THREE.Color('#2e9e6b') },
       },
       vertexShader: `
         varying vec3 vNormalW;
@@ -2613,9 +2606,9 @@
       depthWrite: false,
       side: THREE.FrontSide,
       uniforms: {
-        uEdgeTint: { value: new THREE.Color('#a4c9ba') },
+        uEdgeTint: { value: new THREE.Color('#5fd68f') },
         uEdgeHighlight: { value: new THREE.Color('#eef6f2') },
-        uBaseTint: { value: new THREE.Color('#6f9888') },
+        uBaseTint: { value: new THREE.Color('#1f9d63') },
         uSpecDir: { value: new THREE.Vector3(-0.52, 0.72, 0.46).normalize() },
       },
       vertexShader: `
@@ -2667,8 +2660,8 @@
           // Delicate thickness shading strictly at very base of glass bell
           float baseLip = smoothstep(0.14, 0.0, vHeightT);
 
-          float alpha = 0.014 + fresSoft * 0.25 + fresThin * 0.28 + baseLip * 0.11 + longStreak * 0.62 + specRight * 0.48 + specKey * 0.45;
-          alpha = clamp(alpha, 0.0, 0.46);
+          float alpha = 0.10 + fresSoft * 0.25 + fresThin * 0.28 + baseLip * 0.11 + longStreak * 0.62 + specRight * 0.48 + specKey * 0.45;
+          alpha = clamp(alpha, 0.0, 0.62);
 
           vec3 col = mix(uEdgeTint, uBaseTint, baseLip * 0.62);
           col = mix(col, uEdgeHighlight, clamp(fresThin * 0.75 + fresSoft * 0.22, 0.0, 1.0));
@@ -2854,7 +2847,7 @@
     const domeTextMesh = new THREE.Mesh(domeTextGeo, domeTextMat);
     domeTextMesh.rotation.y = -HERO_YAW * 0.85;
     domeTextMesh.renderOrder = 10;
-    siteGroup.add(domeTextMesh);
+    domeTextMesh.visible = false; siteGroup.add(domeTextMesh);
 
     // Ensure Cinzel webfont finishes loading, then crisp-redraw canvas textures
     if (document.fonts && document.fonts.ready) {
