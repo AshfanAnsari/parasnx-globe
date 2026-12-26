@@ -1,0 +1,2344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Paras NX — Begum Bazar, Hyderabad | 1 Gram Gold &amp; Imitation Fashion Jewellery</title>
+  <meta name="description" content="Paras NX, Begum Bazar, Hyderabad — 1 Gram Gold &amp; Imitation Fashion Jewellery. Interactive 3D showroom on a dotted world globe centred on India." />
+  <meta name="theme-color" content="#f7f3e8" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --cream-top: #fbf9f4;
+      --cream-mid: #f7f3e8;
+      --sage-low: #e9f1ea;
+      --emerald-deep: #0b4f3a;
+      --emerald-mid: #0e7a5f;
+      --emerald-bright: #12916f;
+      --maroon: #4a1020;
+      --gold: #c6a15b;
+      --gold-light: #e5c67e;
+      --ink: #173026;
+      --ink-muted: #4b6258;
+      --surface-pill: rgba(252, 250, 245, 0.86);
+      --border-pill: rgba(11, 79, 58, 0.14);
+      --shadow-pill: 0 12px 34px -10px rgba(11, 79, 58, 0.16), 0 2px 6px rgba(11, 79, 58, 0.06);
+      --font-display: "Cinzel", Georgia, "Times New Roman", serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 84% 66% at 50% 34%, #ffffff 0%, #f8f5ec 48%, #eef3ea 84%, #e2ece3 100%);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Subtle ambient vignette framing the cream stage */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background:
+        radial-gradient(ellipse 96% 90% at 50% 48%, transparent 56%, rgba(11, 79, 58, 0.075) 100%);
+    }
+
+    main {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    #scene-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      cursor: grab;
+      touch-action: none;
+      outline: none;
+    }
+
+    #scene-canvas:active {
+      cursor: grabbing;
+    }
+
+    #scene-canvas:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--gold);
+    }
+
+    /* Top-left brand lockup */
+    .brand-lockup {
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top));
+      left: max(20px, env(safe-area-inset-left));
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 10px rgba(74, 16, 32, 0.14));
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(1.05rem, 1.45vw, 1.32rem);
+      letter-spacing: 0.14em;
+      color: var(--emerald-deep);
+    }
+
+    .brand-sub {
+      margin-top: 5px;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: clamp(0.6rem, 0.72vw, 0.68rem);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    /* Subtle drag hint chip */
+    .hint-chip {
+      position: fixed;
+      top: max(22px, env(safe-area-inset-top));
+      right: max(22px, env(safe-area-inset-right));
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: rgba(252, 250, 245, 0.72);
+      border: 1px solid rgba(11, 79, 58, 0.12);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--ink-muted);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hint-chip svg {
+      width: 15px;
+      height: 15px;
+      color: var(--emerald-mid);
+      flex-shrink: 0;
+    }
+
+    .hint-chip.is-interacted {
+      opacity: 0.42;
+    }
+
+    /* Bottom-centre pill */
+    .bottom-dock {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 10;
+      max-width: calc(100vw - 24px);
+    }
+
+    .cta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 7px 8px 7px 20px;
+      border-radius: 999px;
+      background: var(--surface-pill);
+      border: 1px solid var(--border-pill);
+      box-shadow: var(--shadow-pill);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      white-space: nowrap;
+    }
+
+    .pill-label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.015em;
+      color: var(--emerald-deep);
+    }
+
+    .wa-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--emerald-deep);
+      color: #fbf9f4;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-decoration: none;
+      border: 1px solid rgba(198, 161, 91, 0.35);
+      transition:
+        background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .wa-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .wa-btn:hover {
+      background: #0f684c;
+      border-color: rgba(229, 198, 126, 0.72);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px -6px rgba(11, 79, 58, 0.38);
+    }
+
+    .wa-btn:active {
+      transform: translateY(0);
+    }
+
+    .wa-btn:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* Fallback if WebGL unavailable */
+    .webgl-fallback {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(ellipse 80% 70% at 50% 40%, #ffffff, #f7f3e8 60%, #e6eee4 100%);
+    }
+
+    .webgl-fallback.visible {
+      display: flex;
+    }
+
+    .fallback-card {
+      max-width: 380px;
+      padding: 28px;
+      border-radius: 20px;
+      background: rgba(252, 250, 245, 0.92);
+      border: 1px solid rgba(11, 79, 58, 0.14);
+      box-shadow: var(--shadow-pill);
+    }
+
+    .fallback-card h1 {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      letter-spacing: 0.14em;
+      color: var(--emerald-deep);
+      margin-bottom: 10px;
+    }
+
+    .fallback-card p {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+    }
+
+    /* Screen reader only utility */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 640px) {
+      .brand-lockup {
+        top: max(14px, env(safe-area-inset-top));
+        left: max(14px, env(safe-area-inset-left));
+        gap: 9px;
+      }
+
+      .brand-logo {
+        width: 38px;
+        height: 38px;
+      }
+
+      .brand-name {
+        font-size: 0.96rem;
+        letter-spacing: 0.13em;
+      }
+
+      .brand-sub {
+        font-size: 0.54rem;
+        letter-spacing: 0.16em;
+        margin-top: 3px;
+      }
+
+      .hint-chip {
+        top: max(16px, env(safe-area-inset-top));
+        right: max(14px, env(safe-area-inset-right));
+        padding: 6px 10px;
+        font-size: 0.64rem;
+        gap: 5px;
+      }
+
+      .hint-chip svg {
+        width: 13px;
+        height: 13px;
+      }
+
+      .bottom-dock {
+        width: calc(100vw - 24px);
+        max-width: 366px;
+        bottom: max(16px, env(safe-area-inset-bottom));
+      }
+
+      .cta-pill {
+        width: 100%;
+        flex-direction: column;
+        gap: 9px;
+        padding: 12px 14px;
+        border-radius: 22px;
+        white-space: normal;
+        text-align: center;
+      }
+
+      .pill-label {
+        font-size: 0.78rem;
+        line-height: 1.3;
+      }
+
+      .wa-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 10px 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hint-chip,
+      .wa-btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="brand-lockup" aria-label="Paras NX brand">
+    <img class="brand-logo" src="assets/logo.svg" alt="Paras NX 3D Gold Monogram" width="48" height="48" />
+    <div class="brand-text">
+      <span class="brand-name">PARAS NX</span>
+      <span class="brand-sub">Begum Bazar &middot; Hyderabad</span>
+    </div>
+  </header>
+
+  <div class="hint-chip" id="hint-chip" aria-hidden="true">
+    <!-- Phosphor-style hand/arrows icon (inline SVG) -->
+    <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M56 128H200" />
+      <path d="M88 96L56 128L88 160" />
+      <path d="M168 96L200 128L168 160" />
+    </svg>
+    <span>Drag to spin</span>
+  </div>
+
+  <main>
+    <h1 class="sr-only">Paras NX — 1 Gram Gold &amp; Imitation Fashion Jewellery, Begum Bazar, Hyderabad</h1>
+    <canvas
+      id="scene-canvas"
+      tabindex="0"
+      aria-label="Interactive 3D dotted world globe centred on India, featuring the Paras NX showroom in Hyderabad beneath an emerald glass dome with expanding ripples. Drag to spin or use scroll wheel to zoom."
+    ></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+  </main>
+
+  <footer class="bottom-dock">
+    <div class="cta-pill">
+      <span class="pill-label">1 Gram Gold &amp; Imitation Fashion Jewellery</span>
+      <a
+        class="wa-btn"
+        href="https://wa.me/919515232063"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Message Paras NX on WhatsApp"
+      >
+        <!-- Phosphor-style WhatsappLogo inline SVG -->
+        <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M45.4 177A95.9 95.9 0 1 1 79 210.6L45.8 220a7.9 7.9 0 0 1-9.8-9.8Z" />
+          <path d="M152.1 184A79.9 79.9 0 0 1 72 103.9 28 28 0 0 1 100 76h.3a6.8 6.8 0 0 1 6 3.9l12.3 25.1a8 8 0 0 1-.8 8.3l-9 12.1a48.1 48.1 0 0 0 22.8 22.8l12.1-9a8 8 0 0 1 8.3-.8l25.1 12.3a6.8 6.8 0 0 1 3.9 6v.3a28 28 0 0 1-28.9 27Z" />
+        </svg>
+        <span>WhatsApp</span>
+      </a>
+    </div>
+  </footer>
+
+  <div class="webgl-fallback" id="webgl-fallback" role="alert">
+    <div class="fallback-card">
+      <h1>PARAS NX</h1>
+      <p>Begum Bazar, Hyderabad &mdash; 1 Gram Gold &amp; Imitation Fashion Jewellery. WebGL is required to display the interactive 3D globe scene.</p>
+      <a class="wa-btn" href="https://wa.me/919515232063" target="_blank" rel="noopener noreferrer">WhatsApp Paras NX</a>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // ------------------------------------------------------------------
+    // 1. Embedded Natural Earth 50m world land bitmap (512 x 256, 1 bit/px)
+    //    Zero runtime fetches; real accurate coastlines worldwide.
+    // ------------------------------------------------------------------
+    const LAND_W = 512;
+    const LAND_H = 256;
+    const LAND_B64 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF/f//AAABv////+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/3///wv9z5////5yAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGP3/f//Cf////////z/8AAAAAAAAAAAAAAABwAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf+AA//sf///////////AAAAAAAAAAAAAABOAA4AAAAAAB/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABH/9+/84A//////////5gAAAAAA8b/8AAAAAAAAAAAAAAA7/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAH/x/7AD///////////AAAAAAAH/wAAAAAAAAAAAAAAAAAfzQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfAfz49P//h////////////AAAAAAAC45wAAAAAAAAAAAAAAAAAD+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgQAHgHf+AD///////////sgAAAAAAB8PgAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfgAAABgD/+AB////////////wAAAAAAAMAAAAAAAAAAACAAAAAAID/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+HBwFOK+ABgAD9f////////+AAAAAAAAAAAAAAAAAAAE/gAAAAAAH//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAw/HwjjHgfwAAAAH////////8AAAAAAAAAAAAAAAAAAfwAAAAAD/////wAAAAF/eAAAAAAAAAAAAAAAAAAAAAAAB8AAB5//+AAAAAf///////9AAAAAAAAAAAAAAAAAA/AAAAAAf/////wAAAAANIDwAAAAAAAAAAAAAAAAAAAH/gAAAAAAAAAAAAAH///////9gAAAAAAAAAAAAAAAAA+AAAAAAH/////GAAAAAAYAAAAAAAAAAAAAAAAAAAAAB//AA4Pz+PHfAAAAAf//////x4AAAAAAAAAAAAAAAAAeAAAgYH/////8f/4H8AADwAAAAAAAAAAAAAAAAAAAAA/59k8N8yHv8AAAAAP///////4AAAAAAAAAAAAAAAAAeAAA+IJ///////////wAAgAAAAAAAAAAAAAAAAAAAAAf5//3gfED7//wAAAB///////4AAAAAAAAAAAAAAAAAfgAAPiHn//////////4AAf54AAAAAAAf////////////H+AAD+4PgQAAH///+AAAAAAQf////////////////9D//wMcAgAAAAAAAAAA8BAAA//////+AAAAD/4AAAAAAAB5//gA+H////wAAD3/////84AAAAAAAAAAlWAAAAABQAL+P/3/////////////////4AAAAAAAAH////gAAnIAf///AfgAOz//AAAY//////8AAAAAAAAAE//AAAAAAAwB/n///////////////////+ABGAAAAAD/////4e///gP/fg48AfCv/4AAAf/////wAAAAAAAAAL///4AABgAD+H5//////////////////////h/+P//gAAAAAAAAAAACPH/54RwP/AH///IAAAAAf/////////0AAAAD/H/mCADAQgAAAAAAAAAAAAAAAAAAAAAAAAP//AAAAAAAAAAAD+4D/QAwH8QAX//wAAAAP//////////4AAAAAH44AAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAB//4AAAAAAAAAAAAAAAAAAA//gAP/4AAAAP//////////8AAABAAecAAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAIf50AAAAAAAAAAAAAAAAAY//gGA//QAAAH///9//////+AAAADANgAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAEAHwAAAAAAAAAAAAAAAAACE//4B4f/wAAAf//4gD//////AAOAAf4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4B//////////////////98B//4QAA//8AAAA//gAAAAAf/4f/4x////////////////////////////////gAEAAH////////////////+fwMP/gAAH//AAAAH/gAAAAAf/8P//j/////////////////////////////////AAEAB////////////////8LCCA94AAB//wAAAAeAAAAAAv/8P////////////////////////////////////wAAAP////////////////8ACAAHxAAAP/4AAAAAAAAAAA//8P////////////////////////////////////+AAAH////////////////8AACewHAAAA/8AAAAAAAAgAA//+D/////////////////////////////////3//wAAAD////////////////+AAAD/AEAAAP/AAAAAAAAAAAf//Af///////////////////////////////g5//gAAAAX//3j////////////AAAB/+AAAABPgAAAAAAAAAAH//4P///////////////////////////////wI//AAAAAz//7+H///////////gAAAP/gAAAAA4AAAAAAAAAAAf//AYD/////////////////////////////wA+gAAAAAAD/4wAA//////////4AAAH/4GAAAAAAAAAAAAAAAAf//wD////////////////////////////9w+A8AAAAAAAAlfAAADf/////////gAAD//n4AAAAAAAAAAAAAAAD4/wB////////////////////////////AAAAeAAAAAAAAAPIAAAO/////////8AAAP/3+AAAAAAAAAAAAAsAAAP8BH///////////////////////////AAAAfAAAAAAAAAGOAAABP/////////gAAB///wAAAAAAAAAAAAT4AAJ+IZ///////////////////////////AAAAf4AAAAAAAAGAAAAAO//////////wAAf//8AAAAAAAAAAAAA8AAOPwP///////////////////////////gAAAP/AAAAAAAALAAAAAAr//////////AAH///wAAAAAAAAAAAAXgADPAD///////////////////////////gAAAH/AAAAAAAANgAAAAAM///////////wH///+AAAAAAAAAAAAZ8AA6AA///////////////////////////gAAAB/wAAAAAAAAAAAAAAAH//////////+H////8AAAAAAAAAAAPHgAEAc///////////////////////////+AAAAfwAAAAAAAgAAAAAAARf//////////g////7gAAAAAAAAAAPg8AD/f////////////////////////////3AAAD4AAAAAAAAAAAAAAACP//////////+P////+AAAAAAAAAAB4/AP///////////////////////////////7AAA8AAAAAAAAAAAAAAAAA///////////D/////gAAAAAAAAAA+P8P///////////////////////////////+wAAOAAAAACAAAAAAAAAAAL//////////4/////wAAAAAAAAAAMD+H////////////////////////////////sAABgAAAAAAAAAAAAAAAAB////////////////GAAAAAAAAAAAA/n////////////////////////////////zAAAAAAAAAAAAAAAAAAAAA//////////////+XjAAAAAAAAAAAAoD////////////////////////////////84AAQAAAAAAAAAAAAAAAAADP////////////8GAwAAAAAAAAAAAAT/////////////////////////////////OAAAAAAAAAAAAAAAAAAAAAN////////////8+AfgAAAAAAAAAAAD/////////////////////////////////yAAAAAAAAAAAAAAAAAAAAABP///////////+/AP8AAAAAAAAAAAP/////////////////////////////////4gAAAAAAAAAAAAAAAAAAAAAf/////////////wADgAAAAAAAAAAAf////////////////////////////////8IAAAAAAAAAAAAAAAAAAAAAD////////////f+EAIAAAAAAAAAAAH////////8f/+D///////////////////+DAAAAAAAAAAAAAAAAAAAAAA//////////////ggAAAAAAAAAAAAA///////4MP/+B////////////////////AABAAAAAAAAAAAAAAAAAAAAP/////////////jgAAAAAAAAAAAAAP//5///8Pf/+Bv///////////////////gQBAAAAAAAAAAAAAAAAAAAAD/////////////HAAAAAAAAAAAAAAD//+H//+Ag//Af///////////////////wCAAAAAAAAAAAAAAAAAAAAAB////////////+DAAAAAAAAAAAAAAA//zx///gAD/4P///////////////////4B8AAAAAAAAAAAAAAAAAAAAAf////////////AAAAAAAAAAAAAAH//4gfD//wAAf/B//////////////////+4AfgAAAAAAAAAAAAAAAAAAAAH////////////gAAAAAAAAAAAAAB//8AzwP/4AAB/wH//////////////////AAbAAAAAAAAAAAAAAAAAAAAAB////////////+AAAAAAAAAAAAAAf//AIfg//A8Af+Af/////////////////gAGAAAAAAAAAAAAAAAAAAAAAAf///////////wAAAAAAAAAAAAAAD//AAA8P//f4P/wD/////////////////wAAAAAAAAAAAAAAAAAAAAAAAAH///////////4AAAAAAAAAAAAAAB//gAwHT0h/////H///////////////8/4AAcAAAAAAAAAAAAAAAAAAAAAA///////////+AAAAAAAAAAAAAAAf/wgMAw+H/////A///////////////8Y4AAHAAAAAAAAAAAAAAAAAAAAAAP//////////7AAAAAAAAAAAAAAAH/8ACAEDh/////wH//////////////4APAABwAAAAAAAAAAAAAAAAAAAAAB//////////8gAAAAAAAAAAAAAAB/+AAAAAMf////8B//////////////+AD4AA4AAAAAAAAAAAAAAAAAAAAAAP//////////gAAAAAAAAAAAAAAAf/gAAPAGB/////Af//////////////5APAAeAAAAAAAAAAAAAAAAAAAAAAB//////////8AAAAAAAAAAAAAAAAfgAbwwAgP////8P///////////////4BwAvAAAAAAAAAAAAAAAAAAAAAAAf//////////AAAAAAAAAAAAAAAAEAf/4AAAEjH///////////////////8A8EPwAAAAAAAAAAAAAAAAAAAAAAD//////////QAAAAAAAAAAAAAAABg///AAAAAB///////////////////8APBf8AAAAAAAAAAAAAAAAAAAAAAA//////////4AAAAAAAAAAAAAAAAf///gAAAAMf///////////////////ADA/cAAAAAAAAAAAAAAAAAAAAAAAB/////////4AAAAAAAAAAAAAAAAP///wAAAAAH///////////////////4AA6wAAAAAAAAAAAAAAAAAAAAAAAAX////////4AAAAAAAAAAAAAAAAP////AAAAAD////////////////////AAbAAAAAAAAAAAAAAAAAAAAAAAAAB////////8AAAAAAAAAAAAAAAAH/////ADgAA////////////////////wACAAAAAAAAAAAAAAAAAAAAAAAAAAP///////+AAAAAAAAAAAAAAAAB/////8D+AAf///////////////////+ABgAAAAAAAAAAAAAAAAAAAAAAAAADn///////AAAAAAAAAAAAAAAAA//////gf+GH////////////////////gAQAAAAAAAAAAAAAAAAAAAAAAAAAAZ///////wAAAAAAAAAAAAAAAAP//////P///////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAGP///9+BcAAAAAAAAAAAAAAAAD/////////////5/////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAT///+AADgAAAAAAAAAAAAAAAB//////////b//8P////////////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAACf//+AAA4AAAAAAAAAAAAAAAA//////////////h////////////////4AAAAAAAAAAAAAAAAAAAAAAAAAAAACx///AAAPAAAAAAAAAAAAAACB///////////P//4P///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAOP//wAABwAAAAAAAAAAAAAAAf//////////x///g9//////////////+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAx//4AAAMAAAAAAAAAAAAAAAP//////////+P//4Af//////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEf//AAADAAAAAAAAAAAAAAAH///////////j//+gT//////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAABj//gAAAAAAAAAAAAAAAAAAB///////////8f//4MAAf///////////4gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIf/4AAAAQAAAAAAAAAAAAAA////////////D//+HgAD///////////8YAAAAAAAAAAAAAAAAAAAAAAAAAAAAABD/+AAAAAAAAAAAAAAAAAAAf///////////4f////AAf//////////8GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/gAAHwAAAAAAAAAAAAAAH///////////+H////wAC//////////uBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/4AACHgAAAAAAAAAAAAAD////////////w////+AA/////3////4AAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAA//AAwAOAAAAAAAAAAAAAA////////////+P////AAH///8B///4wAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAP/wB8ABwAAAAAAAAAAAAAP////////////j////gAAD///Af//8IAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAD/+AfAAPIAAAAAAAAAAAAB////////////4f///wAAB///gB//+BAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAf/gHgCAB4AAAAAAAAAAAAf///////////+D///8AAAP//gAf//BgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/+L4AACfgAAAAAAAAAAAH////////////wf//+AAAD//wAD//wYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//+AAcCAAAAAAAAAAAAB////////////+H///AAAA//4AA//+AAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///AAAAAAAAAAAAAAAAAf////////////g///gAAAP/4AAP//wAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//wAAAAAAAAAAAAAAAAH////////////8H/+AAAAD/+AADv/+AABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADH9cAAAAAAAAAAAAAAAD/////////////B//AAAAAf8AAAB//wAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//wAAAAAAAAAAAAAIA/////////////4f/AAAAAH/AAAAf/+AAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/8AAAAAAAAAAAAAAAP/////////////n/AAAAAA/wAAAH//gAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP+AAAAAAAAAAAAAAAD/////////////8/AAAAAAP8AAAA//4AAJgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfgAAAAAAAAAAAAAAA//////////////sAAAAAAD/AAAAM//AACIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AAIAAAAAAAAAAAAP/////////////8AAAAAAAfwAAADD/gAA1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAMAAAAAAAAAAAAAf////////////+AGAAAAAH4AAAAwf4AAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAf+AAAAAAAAAAAAH/////////////wfgAAAAA/AAAAID8AAB0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AH3+6AAAAAAAAAAA///////////////wAAAAAPgAAACAcAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADhD9//gAAAAAAAAAAH//////////////8AAAAAByAAAAgGAACDIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdt///4AAAAAAAAAAB///////////////AAAAAAYgAAAMBAABAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAx////wAAAAAAAAAAP//////////////gAAAAAAMAAADgAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEf///+AAAAAAAAAAD//////////////4AAAAAADAAAAYAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD////wAAAAAAAAAAP/////////////8AAAAAAAwAAADgAACBNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////+QAAAAAAAAAA//4H//////////AAAAAAAIAAAAcAABghgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/////gAAAAAAAAAH+4A//////////gAAAAAAAAAAYHgAA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////8AAAAAAAAAAwAAPf////////wAAAAAAAAAADx4AA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////gAAAAAAAAAAAAAD////////4AAAAAAAAAAAceAAPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/////4AAAAAAAAAAAAAA////////8AAAAAAAAAAADzgAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////AAAAAAAAAAAAAAP///////+AAAAAAAAAAAAecAH/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////4AAAAAAAAAAAAAD////////AAAAAAAAAAAAD7AT/wAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//////+AAAAAAAAAAAAAA////////gAAAAAAAAAAACfoH/+MRgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///////AAAAAAAAAAAAAEf///////gAAAAAAAAAAAAHwB/+IQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAP//////uAAAAAAAAAAAAAH///////4AAAAAAAAAAAAA/Af/iAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH///////8AAAAAAAAAAAAB///////8AAAAAAAAAAAAAnwD/4mAB5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB///////P4AAAAAAAAAAAAf//////+AAAAAAAAAAAAAB+g/4OEAOeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAX///////+gAAAAAAAAAAAD///////AAAAAAAAAAAAAAPwH/HgABj8ABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////wAAAAAAAAAAAf//////gAAAAAAAAAAAAAD+AfhsG8d/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/////////+AAAAAAAAAAAD//////4AAAAAAAAAAAAAAPgAQLAAF//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////wAAAAAAAAAAAf/////8AAAAAAAAAAAAAAB4AACQAAD/+AMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//////////wAAAAAAAAAAH//////gAAAAAAAAAAAAAAOAAAkAAAP/gEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//////////8AAAAAAAAAAA//////gAAAAAAAAAAAAAAAIAAAAABB//OCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////////AAAAAAAAAAAP/////8AAAAAAAAAAAAAAAPGAAAAAAf/wAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//////////wAAAAAAAAAAD//////AAAAAAAAAAAAAAAB/wAAAAAD/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/////////8AAAAAAAAAAAf/////wAAAAAAAAAAAAAAAAfgAAAAC/DgASAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////AAAAAAAAAAAH/////8AAAAAAAAAAAAAAAAAB7wwAADw4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////gAAAAAAAAAAB//////AAAAAAAAAAAAAAAAAABgwAAAAHIAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/////////4AAAAAAAAAAAf/////4AAAAAAAAAAAAAAAAAAEYAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/////////4AAAAAAAAAAAD//////AAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////////+AAAAAAAAAAAA//////xAAAAAAAAAAAAAAAAAAAAGAAIAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/////////AAAAAAAAAAAAf/////8AAAAAAAAAAAAAAAAAAAAA/oDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf////////gAAAAAAAAAAAP//////AAgAAAAAAAAAAAAAAAAAAf8BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD////////4AAAAAAAAAAAD//////wA4AAAAAAAAAAAAAAAAAAH+AcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////+AAAAAAAAAAAA//////8AOAAAAAAAAAAAAAAAAABz/gHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH////////gAAAAAAAAAAAf//////AHwAAAAAAAAAAAAAAAAA//4B+AAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////4AAAAAAAAAAAH//////gH8AAAAAAAAAAAAAAAAAf//AfgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////8AAAAAAAAAAAB//////wH+AAAAAAAAAAAAAAAAAP//8n4AAAAAAAJAAAAAAAAAAAAAAAAAAAAAAAAAP///////AAAAAAAAAAAAf/////wB/AAAAAAAAAAAAAAAAAL///z/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB///////wAAAAAAAAAAAH/////4AfwAAAAAAAAAAAAAAAAD/////wAAAAAADACAAAAAAAAAAAAAAAAAAAAAAAAP//////4AAAAAAAAAAAB/////8AH8AAAAAAAAAAAAAAAAB/////8AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////AAAAAAAAAAAAP////8AB/AAAAAAAAAAAAAAAAAf/////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///////gAAAAAAAAAAAB////+AAfgAAAAAAAAAAAAAAAB//////+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////wAAAAAAAAAAAAf////wAH4AAAAAAAAAAAAAAAD///////wAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////8AAAAAAAAAAAAD////8AD+AAAAAAAAAAAAAAAD///////8AAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////+AAAAAAAAAAAAA/////AA/AAAAAAAAAAAAAAAB////////gAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////AAAAAAAAAAAAAH////4APwAAAAAAAAAAAAAAA////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////8AAAAAAAAAAAAAB////8AD8AAAAAAAAAAAAAAAP////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////4AAAAAAAAAAAAAAf////AA+AAAAAAAAAAAAAAAH////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////8AAAAAAAAAAAAAAH////gAHgAAAAAAAAAAAAAAA/////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH////+AAAAAAAAAAAAAAB////gAAAAAAAAAAAAAAAAAAf////////4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////gAAAAAAAAAAAAAAf///4AAAAAAAAAAAAAAAAAAD/////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf////4AAAAAAAAAAAAAAD///+AAAAAAAAAAAAAAAAAAA/////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH////+AAAAAAAAAAAAAAA////AAAAAAAAAAAAAAAAAAAP////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/////gAAAAAAAAAAAAAAH///wAAAAAAAAAAAAAAAAAAB/////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////gAAAAAAAAAAAAAAA///4AAAAAAAAAAAAAAAAAAAf////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH////4AAAAAAAAAAAAAAAP//8AAAAAAAAAAAAAAAAAAAH////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD////4AAAAAAAAAAAAAAAB//+AAAAAAAAAAAAAAAAAAAA/////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////9AAAAAAAAAAAAAAAAf//gAAAAAAAAAAAAAAAAAAAP////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////AAAAAAAAAAAAAAAAD//gAAAAAAAAAAAAAAAAAAAB//8B////4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD////gAAAAAAAAAAAAAAAA//wAAAAAAAAAAAAAAAAAAAA//wAH///8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////4AAAAAAAAAAAAAAAAP/4AAAAAAAAAAAAAAAAAAAAP/wAA7//+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///8AAAAAAAAAAAAAAAAB8AAAAAAAAAAAAAAAAAAAAAD8AAAM///gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH///MAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAX//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB///4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//8AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAA///+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//AAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAP///gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//gAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAH///4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/4AAAAAEQAAAAAAAAAAAAAAAAAAAAAAAAB///8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7gAAAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAP/+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAAAAAAAAAAAAAAAAAAAAAAD//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAAAAAAAAAAAB//4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAf/kAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2AAAAAFQAAAAAAAAAAAAAAAAAAAAAAAAAD/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPgAAAADwAAAAAAAAAAAAAAAAAAAAAAAAAA//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAv/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAD/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAAAAAAAAAAAAAAAAAAAAAAACf+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAAAAAAAAAAAAAAAAAAAAAAAAP+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPgAAAAAAAAAAAAAAAAAAAAAAAAAAf/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHwAAAAAAAAAAAAAAAAAAAAAAAAAAP/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAb/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/wALAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAArgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7wAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaAAAAAAAAAAAAAAAAAAAAAAAAAAD/gAAAAAAAAAn/B+AAMH/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAAG/+AAAAAAv//////nT/////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAA/////6AAH///////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABkAAAAAAAAAAAAAAAAAAAAAAAAH//////gAP////////////////4QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwfQAAAAAAAAAAAAAAAAAAAAABwH//////4AP//////////////////4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAMPf4AAAAAAAAAAAAAAAAAAgAAAf///////4D////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAABh7/QAAAAAAAAAAAAAAB/n/jYH/////////B////////////////////+/gAAAAAAAAAAAAAAAAAAAAAAAAAAAF+/4AAAAAAAAAAAWf6////////////////g///////////////////////gAAAAAAAAAAAAAAAAAAAA/IAAAACHn/AAAAAAAAAAAD//////////////////w///////////////////////8AAAAAAAAAAAAAAAAAAAAQAAkAAAAD/wAAAAAAAAAAH//////////////////5////////////////////////AAAAAAAAAAAAAABgAAAAAP//+DwT//wAAAAAAAAAAf//////////////////////////////////////////cQAAAAAAAAAAAAAADcEYAAP////////+AAAAAAAAAID//////////////////////////////////////////4AAAAAAAAAAAAAP+///94AB////////9AAAAAAAAAAP//////////////////////////////////////////gAAAAAAAAAAAI3/////////////////+AAAAAAAAAA///////////////////////////////////////////8AAAAAAAAAAA5//////////////////AAAAAAAAAD////////////////////////////////////////////+AAAAAAAAAAAof///////////////4AAAAAAAAAAf/////////////////////////////////////////////gAAAAAAAAH/z/////////////////8AAAAAAAAB//////////////////////////////////////////////+EAAAAAAAAD//////////////////AAIAAAH/AB///////////////////////////////////////////////8AAAAAAD4Af////////////////wADwAAAD/wAX/////////////////////////////////////////////+AAAAAAAABwAB////////////////+AAYGAB/+AAGAP//////////////////////////////////////////+AAAAAAAAAAAD/////////////////4AD/gH/AAAD/////////////////////////////////////////////wAAAAAAAAAH////////////////////8AAAAAA///////////////////////////////////////////////+AAAAAAAAAIP////////////////////wAAAEB////////////////////////////////////////////////8AAAAAAAAAA/////////////////////4A////////////////////////////////////////////////////8AAAAAf8AP//////////////////////D/////////////////////////////////////////////////////4AAAAAAf///////////////////////////////////////////////////////////////////////////////+AAAH/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";
+
+    function decodeLandMask(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    const landBits = decodeLandMask(LAND_B64);
+
+    function landBit(r, c) {
+      const cr = Math.max(0, Math.min(LAND_H - 1, r));
+      const cc = ((c % LAND_W) + LAND_W) % LAND_W;
+      const idx = cr * LAND_W + cc;
+      return (landBits[idx >> 3] >> (7 - (idx & 7))) & 1;
+    }
+
+    // Bilinearly smoothed sampling so India's peninsula & coastlines stay crisp and fluid
+    function isLandSmooth(latDeg, lonDeg) {
+      const normLon = ((((lonDeg + 180) % 360) + 360) % 360);
+      const fy = ((90 - latDeg) / 180) * LAND_H - 0.5;
+      const fx = (normLon / 360) * LAND_W - 0.5;
+      const r0 = Math.floor(fy);
+      const c0 = Math.floor(fx);
+      const ty = fy - r0;
+      const tx = fx - c0;
+      const v00 = landBit(r0, c0);
+      const v10 = landBit(r0, c0 + 1);
+      const v01 = landBit(r0 + 1, c0);
+      const v11 = landBit(r0 + 1, c0 + 1);
+      return (v00 * (1 - tx) + v10 * tx) * (1 - ty) + (v01 * (1 - tx) + v11 * tx) * ty;
+    }
+
+    // Check reduced motion
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let prefersReduced = motionQuery.matches;
+    motionQuery.addEventListener?.('change', (e) => {
+      prefersReduced = e.matches;
+    });
+
+    // ------------------------------------------------------------------
+    // 2. Renderer & Scene Setup
+    // ------------------------------------------------------------------
+    const canvas = document.getElementById('scene-canvas');
+    const fallbackEl = document.getElementById('webgl-fallback');
+    const hintChip = document.getElementById('hint-chip');
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
+    } catch (err) {
+      fallbackEl.classList.add('visible');
+      throw err;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.07;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.2, 220);
+    const baseCamTarget = new THREE.Vector3(0, 14.45, 0.72);
+
+    // Responsive camera framing so both desktop (1440x900) and mobile (390x844) show
+    // the full globe horizon curve, dense emerald India + Asia, dome, building & curved text.
+    let zoomFactor = 1.0;
+    let targetZoom = 1.0;
+    // Balanced low 3/4 view matching reference.png: upright, tall showroom facade enclosed
+    // by a luminous emerald dome, with dense dotted India sloping cleanly across the foreground.
+    const BASE_CAM_DIR = new THREE.Vector3(0, 4.35, 11.2).normalize();
+    const HERO_YAW = 0.20; // gentle 3/4 architectural view matching reference.png (shows left facade)
+    let responsiveBaseDist = 17.8;
+
+    function updateCameraBounds() {
+      const w = window.innerWidth || document.documentElement.clientWidth || 390;
+      const h = window.innerHeight || document.documentElement.clientHeight || 844;
+      const aspect = w / Math.max(1, h);
+      const pr = Math.min(window.devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(pr);
+      renderer.setSize(w, h, false);
+      camera.aspect = aspect;
+
+      if (aspect < 0.72) {
+        // Tall portrait phone (e.g. 390x844): compute distance from horizontal FOV so the
+        // dome, upright building, India peninsula & curved horizon fit comfortably on one screen.
+        camera.fov = 42;
+        const vTan = Math.tan((camera.fov * Math.PI) / 360);
+        const hTan = vTan * aspect;
+        const desiredHalfW = 4.35; // shows full dome + India + flanking coastlines
+        responsiveBaseDist = Math.max(22.5, desiredHalfW / Math.max(0.12, hTan));
+        baseCamTarget.set(0, 14.95, 0.28);
+      } else if (aspect < 1.15) {
+        camera.fov = 38;
+        const vTan = Math.tan((camera.fov * Math.PI) / 360);
+        const hTan = vTan * aspect;
+        responsiveBaseDist = Math.max(18.5, 5.2 / Math.max(0.18, hTan));
+        baseCamTarget.set(0, 15.25, 0.28);
+      } else {
+        // Desktop landscape (1440x900 etc.)
+        camera.fov = 34;
+        responsiveBaseDist = 17.2;
+        baseCamTarget.set(0, 15.42, 0.22);
+      }
+      camera.updateProjectionMatrix();
+    }
+
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      updateCameraBounds();
+      renderFrame();
+    });
+
+    // ------------------------------------------------------------------
+    // 3. Lighting (warm sunlit luxury showroom + subtle emerald bounce)
+    // ------------------------------------------------------------------
+    const hemiLight = new THREE.HemisphereLight(0xfffdf6, 0xbcdbcc, 1.02);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffefd0, 2.45);
+    keyLight.position.set(7.5, 25.5, 14.0);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 6;
+    keyLight.shadow.camera.far = 36;
+    keyLight.shadow.camera.left = -5.5;
+    keyLight.shadow.camera.right = 5.5;
+    keyLight.shadow.camera.top = 5.5;
+    keyLight.shadow.camera.bottom = -5.5;
+    keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.normalBias = 0.025;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xaeead0, 0.68);
+    rimLight.position.set(-10, 17, -9);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight(0xfff3de, 0.34);
+    fillLight.position.set(-8, 16, 9);
+    scene.add(fillLight);
+
+    // ------------------------------------------------------------------
+    // 4. Geographic Projection — Hyderabad, India at exact apex (0, R, 0)
+    //    North = -Z (behind building), South = +Z (front/toward camera!)
+    //    East = +X (right), West = -X (left).
+    //    Gentle geodesic regional magnification (MAG = 1.65) around Hyderabad
+    //    so India's real Natural Earth peninsula triangle extends prominently
+    //    outside the dome rim front-centre, with Sri Lanka beside it, Arabia
+    //    & East Africa to the left, SE Asia to the right, and Asia behind.
+    // ------------------------------------------------------------------
+    const R = 15.0;
+    const HYD_LAT = 17.385;
+    const HYD_LON = 78.487;
+    const DEG = Math.PI / 180;
+    const GEO_MAG = 1.65;
+    const SITE_SCALE = 1.0;
+    const BUILDING_SCALE = 1.24; // ~1.59x vs previous 0.78 world scale
+
+    function latLonToRawUnit(latDeg, lonDeg) {
+      const phi = latDeg * DEG;
+      const lam = lonDeg * DEG;
+      // Geographic unit sphere (+Y North, +Z prime meridian, +X 90E)
+      let x = Math.cos(phi) * Math.sin(lam);
+      let y = Math.sin(phi);
+      let z = Math.cos(phi) * Math.cos(lam);
+
+      // Step 1: rotateY(-HYD_LON) so Hyderabad meridian lies on +Z
+      const ry = -HYD_LON * DEG;
+      const cy = Math.cos(ry), sy = Math.sin(ry);
+      const x1 = x * cy + z * sy;
+      const z1 = -x * sy + z * cy;
+      x = x1;
+      z = z1;
+
+      // Step 2: rotateX(HYD_LAT - 90°) so Hyderabad arrives at +Y (0, 1, 0)
+      const rx = (HYD_LAT - 90) * DEG;
+      const cx = Math.cos(rx), sx = Math.sin(rx);
+      const y2 = y * cx - z * sx;
+      const z2 = y * sx + z * cx;
+      y = y2;
+      z = z2;
+
+      return new THREE.Vector3(x, y, z);
+    }
+
+    function latLonToLocalUnit(latDeg, lonDeg) {
+      const raw = latLonToRawUnit(latDeg, lonDeg);
+      const arc = Math.acos(Math.max(-1.0, Math.min(1.0, raw.y)));
+      const newArc = arc * GEO_MAG;
+      const sinA = Math.sin(arc);
+      if (sinA < 1e-6) return new THREE.Vector3(0, 1, 0);
+      const k = Math.sin(newArc) / sinA;
+      return new THREE.Vector3(raw.x * k, Math.cos(newArc), raw.z * k);
+    }
+
+    function latLonToArc(latDeg, lonDeg) {
+      const raw = latLonToRawUnit(latDeg, lonDeg);
+      return Math.acos(Math.max(-1.0, Math.min(1.0, raw.y))) * GEO_MAG;
+    }
+
+    function sphereYDrop(r) {
+      return R - Math.sqrt(Math.max(0.0, R * R - r * r));
+    }
+
+    // Master rotating group pivoted at globe centre (0, 0, 0)
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    // ------------------------------------------------------------------
+    // 5. Pearlescent Ivory Globe Core + Soft Emerald Horizon Halo
+    // ------------------------------------------------------------------
+    const globeCoreGeo = new THREE.SphereGeometry(R - 0.045, 96, 64);
+    const globeCoreMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTopColor: { value: new THREE.Color('#ffffff') },
+        uMidColor: { value: new THREE.Color('#f4f7f5') },
+        uLimbColor: { value: new THREE.Color('#d2eadf') },
+        uLightDir: { value: new THREE.Vector3(0.35, 0.85, 0.45).normalize() },
+      },
+      vertexShader: `
+        varying vec3 vNormalW;
+        varying vec3 vPosW;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vPosW = wp.xyz;
+          vNormalW = normalize(mat3(modelMatrix) * normal);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uTopColor;
+        uniform vec3 uMidColor;
+        uniform vec3 uLimbColor;
+        uniform vec3 uLightDir;
+        varying vec3 vNormalW;
+        varying vec3 vPosW;
+        void main() {
+          vec3 N = normalize(vNormalW);
+          vec3 V = normalize(cameraPosition - vPosW);
+          float ndv = clamp(dot(N, V), 0.0, 1.0);
+          float fres = pow(1.0 - ndv, 2.8);
+          float ndl = clamp(dot(N, uLightDir) * 0.5 + 0.5, 0.0, 1.0);
+          vec3 col = mix(uMidColor, uTopColor, smoothstep(0.22, 0.88, ndl));
+          col = mix(col, uLimbColor, fres * 0.85);
+          // Delicate crisp emerald rim gleam along the horizon arc only
+          float rimLine = smoothstep(0.76, 0.995, pow(1.0 - ndv, 4.6));
+          col = mix(col, vec3(0.42, 0.82, 0.66), rimLine * 0.48);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    const globeCore = new THREE.Mesh(globeCoreGeo, globeCoreMat);
+    worldGroup.add(globeCore);
+
+    // Subtle soft atmospheric emerald crescent glow around the planet limb
+    const haloGeo = new THREE.SphereGeometry(R + 0.24, 64, 48);
+    const haloMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.BackSide,
+      uniforms: {},
+      vertexShader: `
+        varying vec3 vN;
+        varying vec3 vV;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vN = normalize(mat3(modelMatrix) * normal);
+          vV = normalize(cameraPosition - wp.xyz);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vN;
+        varying vec3 vV;
+        void main() {
+          float rim = pow(clamp(0.68 - dot(-vN, vV), 0.0, 1.0), 3.2);
+          gl_FragColor = vec4(0.32, 0.78, 0.62, rim * 0.36);
+        }
+      `,
+    });
+    const haloMesh = new THREE.Mesh(haloGeo, haloMat);
+    haloMesh.renderOrder = 0;
+    worldGroup.add(haloMesh);
+
+    // Very subtle geographic latitude/longitude whisper lines for precision globe feel
+    const gridGroup = new THREE.Group();
+    gridGroup.renderOrder = 1;
+    const gridMat = new THREE.LineBasicMaterial({
+      color: 0x0e7a5f,
+      transparent: true,
+      opacity: 0.042,
+    });
+    for (let lat = -30; lat <= 75; lat += 10) {
+      const pts = [];
+      for (let lon = -180; lon <= 180; lon += 3) {
+        if (latLonToArc(lat, lon) > 1.52) continue;
+        const u = latLonToLocalUnit(lat, lon);
+        pts.push(u.multiplyScalar(R - 0.015));
+      }
+      if (pts.length > 1) {
+        gridGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gridMat));
+      }
+    }
+    for (let lon = -180; lon < 180; lon += 10) {
+      const pts = [];
+      for (let lat = -45; lat <= 80; lat += 3) {
+        if (latLonToArc(lat, lon) > 1.52) continue;
+        const u = latLonToLocalUnit(lat, lon);
+        pts.push(u.multiplyScalar(R - 0.015));
+      }
+      if (pts.length > 1) {
+        gridGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gridMat));
+      }
+    }
+    worldGroup.add(gridGroup);
+
+    // ------------------------------------------------------------------
+    // 6. Dotted Continents — Dense Tangent Emerald & Gold Mosaic Discs
+    //    Single InstancedMesh draw call of smooth 12-segment circles lying
+    //    flush/tangent to the curved globe surface:
+    //    - ZERO horizon crescent clipping (unlike screen billboards)
+    //    - Natural foreshortening around the globe horizon like reference.png
+    //    - Opaque depthWrite so NO dot ever bleeds over PARAS NX or building
+    // ------------------------------------------------------------------
+    function hash2(a, b) {
+      const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453123;
+      return s - Math.floor(s);
+    }
+
+    const emeraldPalette = [
+      new THREE.Color('#044f3a'),
+      new THREE.Color('#06664b'),
+      new THREE.Color('#097c5b'),
+      new THREE.Color('#0f916a'),
+      new THREE.Color('#18a67b'),
+      new THREE.Color('#27b78a'),
+    ];
+    const goldColor = new THREE.Color('#d2a248');
+    const goldBright = new THREE.Color('#f4d682');
+
+    // Spacing ~0.69° on output sphere (real dLat = 0.42° * GEO_MAG 1.65)
+    // World pitch ~0.181u; bead diameter ~0.150u (~83% velvety dense mosaic fill)
+    const dotData = [];
+    const dLat = 0.42;
+    for (let lat = -36; lat <= 84; lat += dLat) {
+      const cosLat = Math.max(0.20, Math.cos(lat * DEG));
+      const dLon = dLat / cosLat;
+      const offsetLon = (Math.round(lat / dLat) & 1) ? dLon * 0.5 : 0;
+      for (let lon = -180; lon < 180; lon += dLon) {
+        const sampleLon = lon + offsetLon;
+        const landVal = isLandSmooth(lat, sampleLon);
+        if (landVal < 0.42) continue;
+
+        const arc = latLonToArc(lat, sampleLon);
+        if (arc > 1.42) continue;
+
+        const u = latLonToLocalUnit(lat, sampleLon);
+        const h = hash2(lat * 1.13, sampleLon * 1.07);
+        const h2 = hash2(sampleLon * 2.31, lat * 1.91);
+
+        // Richly distinguish India's triangular peninsula so it pops front-centre
+        const distHYD = Math.hypot(lat - HYD_LAT, (sampleLon - HYD_LON) * 0.92);
+        const inIndia = distHYD < 13.8 && lat >= 7.5;
+        const coastScale = landVal < 0.8 ? 0.90 : 1.0;
+
+        let col;
+        let sz;
+        if (h > 0.975) {
+          col = h2 > 0.45 ? goldBright : goldColor;
+          sz = (1.06 + h2 * 0.14) * coastScale;
+        } else {
+          const idx = Math.floor(Math.pow(h, 0.95) * emeraldPalette.length);
+          col = emeraldPalette[Math.min(emeraldPalette.length - 1, idx)].clone();
+          if (inIndia) {
+            col.multiplyScalar(0.88);
+          }
+          sz = (0.94 + h2 * 0.14 + (inIndia ? 0.08 : 0.0)) * coastScale;
+        }
+
+        dotData.push({ u, col, diam: 0.148 * sz });
+      }
+    }
+
+    const discGeo = new THREE.CircleGeometry(0.5, 12);
+    const aColors = new Float32Array(dotData.length * 3);
+    for (let i = 0; i < dotData.length; i++) {
+      aColors[i * 3] = dotData[i].col.r;
+      aColors[i * 3 + 1] = dotData[i].col.g;
+      aColors[i * 3 + 2] = dotData[i].col.b;
+    }
+    discGeo.setAttribute('aColor', new THREE.InstancedBufferAttribute(aColors, 3));
+
+    const discMat = new THREE.ShaderMaterial({
+      transparent: false,
+      depthWrite: true,
+      depthTest: true,
+      side: THREE.FrontSide,
+      uniforms: {},
+      vertexShader: `
+        attribute vec3 aColor;
+        varying vec3 vColor;
+        varying vec2 vLocalUv;
+        void main() {
+          vColor = aColor;
+          vLocalUv = uv - vec2(0.5);
+          vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vColor;
+        varying vec2 vLocalUv;
+        void main() {
+          float d = length(vLocalUv) * 2.0; // 0 at center, 1 at rim
+          // Glossy inlaid emerald/gold cabochon shading (softened slightly to avoid grazing crescents)
+          float spec = pow(clamp(1.0 - length(vLocalUv - vec2(-0.14, 0.14)) * 3.0, 0.0, 1.0), 2.8);
+          float rimShade = smoothstep(0.38, 1.0, d);
+          vec3 col = vColor * (1.10 - rimShade * 0.28) + vec3(0.95, 1.0, 0.96) * spec * 0.24;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+
+    const dotsMesh = new THREE.InstancedMesh(discGeo, discMat, dotData.length);
+    const dummy = new THREE.Object3D();
+    const zAxis = new THREE.Vector3(0, 0, 1);
+    const qTemp = new THREE.Quaternion();
+    const rDisc = R + 0.012;
+    for (let i = 0; i < dotData.length; i++) {
+      const item = dotData[i];
+      dummy.position.set(item.u.x * rDisc, item.u.y * rDisc, item.u.z * rDisc);
+      qTemp.setFromUnitVectors(zAxis, item.u);
+      dummy.quaternion.copy(qTemp);
+      dummy.scale.set(item.diam, item.diam, 1);
+      dummy.updateMatrix();
+      dotsMesh.setMatrixAt(i, dummy.matrix);
+    }
+    dotsMesh.instanceMatrix.needsUpdate = true;
+    worldGroup.add(dotsMesh);
+
+    // ------------------------------------------------------------------
+    // 7. Gold Hub Nodes & Subtle Network Arcs radiating from India
+    // ------------------------------------------------------------------
+    function makeGlowSpriteTexture(innerColor, midColor) {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+      g.addColorStop(0.0, 'rgba(255, 250, 228, 1)');
+      g.addColorStop(0.16, innerColor);
+      g.addColorStop(0.42, midColor);
+      g.addColorStop(1.0, 'rgba(218, 178, 92, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+    const goldGlowTex = makeGlowSpriteTexture('rgba(246, 210, 122, 0.92)', 'rgba(198, 161, 91, 0.28)');
+
+    const hubs = {
+      hyderabad: [17.385, 78.487],
+      mumbai: [19.076, 72.878],
+      delhi: [28.614, 77.209],
+      kolkata: [22.573, 88.364],
+      chennai: [13.083, 80.271],
+      colombo: [6.927, 79.861],
+      dubai: [25.205, 55.271],
+      riyadh: [24.714, 46.675],
+      cairo: [30.044, 31.236],
+      nairobi: [-1.292, 36.822],
+      singapore: [1.352, 103.820],
+      bangkok: [13.756, 100.502],
+      hongkong: [22.319, 114.169],
+      tokyo: [35.676, 139.650],
+      london: [51.507, -0.128],
+    };
+
+    const hubGroup = new THREE.Group();
+    const hubMat = new THREE.SpriteMaterial({
+      map: goldGlowTex,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.92,
+      blending: THREE.NormalBlending,
+    });
+
+    for (const [key, [lat, lon]] of Object.entries(hubs)) {
+      if (key === 'hyderabad') continue; // Building stands on Hyderabad
+      const u = latLonToLocalUnit(lat, lon);
+      const sp = new THREE.Sprite(hubMat);
+      sp.position.copy(u.multiplyScalar(R + 0.08));
+      const isMajor = ['dubai', 'singapore', 'colombo', 'mumbai', 'delhi', 'bangkok'].includes(key);
+      const sc = isMajor ? 0.86 : 0.62;
+      sp.scale.set(sc, sc, 1);
+      hubGroup.add(sp);
+    }
+
+    const arcPairs = [
+      ['mumbai', 'dubai'],
+      ['delhi', 'dubai'],
+      ['mumbai', 'colombo'],
+      ['colombo', 'singapore'],
+      ['chennai', 'singapore'],
+      ['kolkata', 'bangkok'],
+      ['bangkok', 'hongkong'],
+      ['bangkok', 'singapore'],
+      ['hongkong', 'tokyo'],
+      ['dubai', 'riyadh'],
+      ['riyadh', 'cairo'],
+      ['dubai', 'nairobi'],
+      ['cairo', 'london'],
+      ['delhi', 'hongkong'],
+      ['dubai', 'colombo'],
+      ['colombo', 'nairobi'],
+      ['hyderabad', 'mumbai'],
+      ['hyderabad', 'dubai'],
+      ['hyderabad', 'singapore'],
+      ['hyderabad', 'delhi'],
+      ['hyderabad', 'kolkata'],
+      ['hyderabad', 'colombo'],
+    ];
+
+    const arcMat = new THREE.LineBasicMaterial({
+      color: 0xc9a356,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+    });
+
+    for (const [aName, bName] of arcPairs) {
+      const a = latLonToLocalUnit(...hubs[aName]);
+      const b = latLonToLocalUnit(...hubs[bName]);
+      const angle = a.angleTo(b);
+      const midLift = Math.min(1.85, 0.28 + angle * 2.1);
+      const pts = [];
+      const steps = 44;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        // Spherical slerp approximation via normalized lerp + smooth arc height
+        const p = new THREE.Vector3().copy(a).lerp(b, t).normalize();
+        const h = R + 0.04 + Math.sin(t * Math.PI) * midLift;
+        pts.push(p.multiplyScalar(h));
+      }
+      hubGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), arcMat));
+    }
+    hubGroup.renderOrder = 3;
+    worldGroup.add(hubGroup);
+
+    // ------------------------------------------------------------------
+    // 8. Concentric Emerald Ripples on the Curved Globe Surface
+    //    Capped right around the dome / India perimeter (no giant full-screen rings)
+    // ------------------------------------------------------------------
+    const PLAZA_R = 1.16;
+    const DOME_R = 2.68;
+
+    function createSphericalCapGeo(maxArcRad, radialSegs, angularSegs, lift) {
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+      for (let ir = 0; ir <= radialSegs; ir++) {
+        const t = ir / radialSegs;
+        const theta = t * maxArcRad;
+        const sinT = Math.sin(theta);
+        const cosT = Math.cos(theta);
+        const rad = R + lift;
+        for (let ia = 0; ia <= angularSegs; ia++) {
+          const phi = (ia / angularSegs) * Math.PI * 2;
+          positions.push(rad * sinT * Math.cos(phi), rad * cosT, rad * sinT * Math.sin(phi));
+          uvs.push(t, ia / angularSegs);
+        }
+      }
+      const stride = angularSegs + 1;
+      for (let ir = 0; ir < radialSegs; ir++) {
+        for (let ia = 0; ia < angularSegs; ia++) {
+          const a = ir * stride + ia;
+          const b = a + stride;
+          const c = b + 1;
+          const d = a + 1;
+          indices.push(a, d, b);
+          indices.push(d, c, b);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      return geo;
+    }
+
+    const rippleGeo = createSphericalCapGeo(0.30, 56, 96, 0.045);
+    const rippleMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      uniforms: {
+        uTime: { value: 0 },
+        uStartArc: { value: 0.095 },   // starts right outside the 1.44-world plaza rim
+        uEndArc: { value: 0.275 },     // capped cleanly around dome / India boundary (~4.1 world rad)
+        uReduced: { value: 0.0 },
+      },
+      vertexShader: `
+        varying vec3 vLocalDir;
+        void main() {
+          vLocalDir = normalize(position);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform float uStartArc;
+        uniform float uEndArc;
+        uniform float uReduced;
+        varying vec3 vLocalDir;
+
+        void main() {
+          float arc = acos(clamp(vLocalDir.y, -1.0, 1.0));
+          if (arc < uStartArc * 0.92 || arc > uEndArc * 1.02) discard;
+
+          vec3 colSum = vec3(0.0);
+          float alphaSum = 0.0;
+
+          float baseSpeed = 0.24;
+          float tClock = mix(uTime, 1.05, uReduced);
+
+          for (int i = 0; i < 3; i++) {
+            float phase = fract(tClock * baseSpeed + float(i) * 0.3333);
+            float eased = 1.0 - pow(1.0 - phase, 2.0);
+            float ringR = mix(uStartArc, uEndArc, eased);
+
+            float dist = arc - ringR;
+            // Crisp slender concentric emerald ripple crests
+            float width = mix(0.0042, 0.0068, phase);
+            float crest = exp(-(dist * dist) / (width * width));
+
+            // Very light trailing shimmer
+            float trailMask = step(dist, 0.0) * smoothstep(-0.022, 0.0, dist);
+            float trail = trailMask * exp(dist * 95.0) * 0.045;
+
+            // Delicate gold edge on early launch right outside plaza
+            float goldEdge = exp(-pow((dist + 0.003) / 0.0032, 2.0)) * (1.0 - smoothstep(0.0, 0.38, phase));
+
+            // Smooth fade-in from plaza and complete fade-out before uEndArc
+            float fadeIn = smoothstep(0.0, 0.10, phase);
+            float fadeOut = pow(1.0 - smoothstep(0.55, 1.0, phase), 1.4);
+            float outerCap = smoothstep(uEndArc, uEndArc - 0.032, arc);
+            float life = fadeIn * fadeOut * outerCap;
+
+            float motionScale = mix(1.0, 0.65, uReduced);
+
+            vec3 emeraldBright = vec3(0.11, 0.74, 0.50);
+            vec3 emeraldDeep = vec3(0.04, 0.48, 0.33);
+            vec3 goldTint = vec3(0.88, 0.72, 0.38);
+
+            vec3 ringCol = mix(emeraldDeep, emeraldBright, crest * 0.85 + 0.15);
+            float a = (crest * 0.78 + trail) * life * motionScale;
+
+            colSum += (ringCol * a) + (goldTint * goldEdge * 0.42 * life * motionScale);
+            alphaSum += a + goldEdge * 0.18 * life * motionScale;
+          }
+
+          if (alphaSum <= 0.004) discard;
+          vec3 finalCol = colSum / max(alphaSum, 0.001);
+          gl_FragColor = vec4(finalCol, clamp(alphaSum, 0.0, 0.78));
+        }
+      `,
+    });
+    const rippleMesh = new THREE.Mesh(rippleGeo, rippleMat);
+    rippleMesh.renderOrder = 4;
+    worldGroup.add(rippleMesh);
+
+    // ------------------------------------------------------------------
+    // 9. Local Building & Dome Stage anchored ON INDIA (Hyderabad apex)
+    // ------------------------------------------------------------------
+    const siteGroup = new THREE.Group();
+    siteGroup.position.set(0, R, 0);
+    siteGroup.scale.setScalar(SITE_SCALE);
+    worldGroup.add(siteGroup);
+
+    // Helper canvas textures
+    function createMarbleTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#efe9de';
+      ctx.fillRect(0, 0, 512, 512);
+      // Soft radial travertine tone variation
+      const rg = ctx.createRadialGradient(256, 256, 12, 256, 256, 256);
+      rg.addColorStop(0, '#f7f3eb');
+      rg.addColorStop(0.75, '#ece5d7');
+      rg.addColorStop(1, '#dfd6c4');
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, 512, 512);
+      // Subtle inlaid concentric gold & stone rings
+      ctx.strokeStyle = 'rgba(198, 161, 91, 0.34)';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(256, 256, 218, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(11, 79, 58, 0.14)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(256, 256, 198, 0, Math.PI * 2); ctx.stroke();
+      // Subtle stone grain specks
+      for (let i = 0; i < 650; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(160,145,120,0.08)' : 'rgba(255,255,255,0.16)';
+        ctx.fillRect(x, y, 2 + Math.random() * 4, 1.5);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createSignTexture() {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 384;
+      const ctx = c.getContext('2d');
+      // Rich royal maroon fascia
+      const bg = ctx.createLinearGradient(0, 0, 0, 384);
+      bg.addColorStop(0, '#5a1628');
+      bg.addColorStop(0.5, '#4a1020');
+      bg.addColorStop(1, '#390b18');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1024, 384);
+
+      // Subtle inner gold hairline frame
+      ctx.strokeStyle = 'rgba(229, 198, 126, 0.55)';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(24, 24, 976, 336);
+
+      // Small faceted diamond emblem above text
+      ctx.save();
+      ctx.translate(512, 86);
+      ctx.strokeStyle = '#f1d489';
+      ctx.fillStyle = 'rgba(245, 214, 134, 0.25)';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(0, 32);
+      ctx.lineTo(-34, -4);
+      ctx.lineTo(-19, -24);
+      ctx.lineTo(19, -24);
+      ctx.lineTo(34, -4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-34, -4); ctx.lineTo(34, -4);
+      ctx.moveTo(-19, -24); ctx.lineTo(-10, -4); ctx.lineTo(0, 32);
+      ctx.moveTo(19, -24); ctx.lineTo(10, -4); ctx.lineTo(0, 32);
+      ctx.stroke();
+      ctx.restore();
+
+      // Main wordmark: PARAS NX
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '600 116px "Cinzel", Georgia, "Times New Roman", serif';
+      const tg = ctx.createLinearGradient(0, 150, 0, 260);
+      tg.addColorStop(0, '#fff2c6');
+      tg.addColorStop(0.5, '#e6be68');
+      tg.addColorStop(1, '#c3953d');
+      ctx.shadowColor = 'rgba(255, 215, 130, 0.35)';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = tg;
+      ctx.fillText('PARAS NX', 512, 206);
+
+      // Subtitle: JEWELLERY
+      ctx.shadowBlur = 6;
+      ctx.font = '500 44px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillStyle = '#f3dfae';
+      ctx.letterSpacing = '14px';
+      // Manual wide tracking for universal browser consistency
+      const word = 'JEWELLERY';
+      const chars = word.split('');
+      const track = 16;
+      let totalW = 0;
+      const widths = chars.map((ch) => {
+        const w = ctx.measureText(ch).width;
+        totalW += w;
+        return w;
+      });
+      totalW += track * (chars.length - 1);
+      let cursorX = 512 - totalW / 2;
+      ctx.textAlign = 'left';
+      for (let i = 0; i < chars.length; i++) {
+        ctx.fillText(chars[i], cursorX, 294);
+        cursorX += widths[i] + track;
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function createWindowInteriorTexture(isEntrance) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 320;
+      const ctx = c.getContext('2d');
+
+      const g = ctx.createLinearGradient(0, 0, 0, 320);
+      if (isEntrance) {
+        g.addColorStop(0, '#fff2ca');
+        g.addColorStop(0.45, '#ffd480');
+        g.addColorStop(0.82, '#e29e3a');
+        g.addColorStop(1, '#9d6220');
+      } else {
+        g.addColorStop(0, '#ffedc0');
+        g.addColorStop(0.42, '#f5c76e');
+        g.addColorStop(0.76, '#c78c39');
+        g.addColorStop(1, '#6a3919');
+      }
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 320);
+
+      // Soft warm ceiling chandelier glow
+      const ch = ctx.createRadialGradient(128, 62, 6, 128, 70, 118);
+      ch.addColorStop(0, 'rgba(255, 255, 240, 0.95)');
+      ch.addColorStop(0.35, 'rgba(255, 232, 165, 0.52)');
+      ch.addColorStop(1, 'rgba(255, 210, 110, 0)');
+      ctx.fillStyle = ch;
+      ctx.fillRect(0, 0, 256, 200);
+
+      if (isEntrance) {
+        // Grand arched double doors silhouette
+        ctx.strokeStyle = 'rgba(110, 62, 16, 0.55)';
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(128, 22); ctx.lineTo(128, 320); ctx.stroke();
+        ctx.fillStyle = 'rgba(130, 82, 22, 0.25)';
+        ctx.fillRect(36, 120, 74, 180);
+        ctx.fillRect(146, 120, 74, 180);
+        // Brass door handles
+        ctx.fillStyle = '#5c3410';
+        ctx.fillRect(110, 195, 8, 42);
+        ctx.fillRect(138, 195, 8, 42);
+        // Glowing floor reflection
+        const fr = ctx.createLinearGradient(0, 240, 0, 320);
+        fr.addColorStop(0, 'rgba(255, 244, 198, 0.55)');
+        fr.addColorStop(1, 'rgba(255, 220, 130, 0.85)');
+        ctx.fillStyle = fr;
+        ctx.fillRect(0, 260, 256, 60);
+      } else {
+        // Jewellery display shelves & velvet necklace busts silhouettes
+        ctx.fillStyle = 'rgba(105, 58, 18, 0.28)';
+        ctx.fillRect(20, 188, 216, 12);
+        ctx.fillRect(16, 262, 224, 58);
+
+        // Chandelier dots
+        ctx.fillStyle = 'rgba(255, 252, 232, 0.9)';
+        for (let i = -2; i <= 2; i++) {
+          ctx.beginPath(); ctx.arc(128 + i * 16, 64 + Math.abs(i) * 4, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Little display busts holding sparkling necklaces
+        for (const bx of [68, 128, 188]) {
+          ctx.fillStyle = 'rgba(84, 34, 24, 0.58)';
+          ctx.beginPath();
+          ctx.moveTo(bx - 16, 262);
+          ctx.lineTo(bx - 11, 222);
+          ctx.lineTo(bx + 11, 222);
+          ctx.lineTo(bx + 16, 262);
+          ctx.closePath();
+          ctx.fill();
+          // Gold necklace arc
+          ctx.strokeStyle = 'rgba(255, 232, 148, 0.95)';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(bx, 228, 10, 0.2, Math.PI - 0.2);
+          ctx.stroke();
+        }
+
+        // Subtle glass pane diagonal sheen
+        ctx.fillStyle = 'rgba(255, 255, 245, 0.14)';
+        ctx.beginPath();
+        ctx.moveTo(20, 0); ctx.lineTo(95, 0); ctx.lineTo(25, 320); ctx.lineTo(0, 320);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const marbleTex = createMarbleTexture();
+    const signTex = createSignTexture();
+    const winTex = createWindowInteriorTexture(false);
+    const doorTex = createWindowInteriorTexture(true);
+
+    // Materials
+    const maroonMat = new THREE.MeshStandardMaterial({
+      color: 0x5c1026,
+      roughness: 0.58,
+      metalness: 0.08,
+    });
+    const maroonDarkMat = new THREE.MeshStandardMaterial({
+      color: 0x420b1b,
+      roughness: 0.68,
+      metalness: 0.06,
+    });
+    const ivoryMat = new THREE.MeshStandardMaterial({
+      color: 0xf1eadc,
+      roughness: 0.64,
+      metalness: 0.04,
+    });
+    const ivoryWarmMat = new THREE.MeshStandardMaterial({
+      color: 0xe2d6be,
+      roughness: 0.7,
+      metalness: 0.04,
+    });
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: 0xd3aa54,
+      roughness: 0.28,
+      metalness: 0.78,
+    });
+    const goldSoftMat = new THREE.MeshStandardMaterial({
+      color: 0xe4c475,
+      roughness: 0.34,
+      metalness: 0.65,
+    });
+    const marbleMat = new THREE.MeshStandardMaterial({
+      map: marbleTex,
+      roughness: 0.56,
+      metalness: 0.05,
+    });
+    const windowGlowMat = new THREE.MeshStandardMaterial({
+      map: winTex,
+      emissiveMap: winTex,
+      emissive: new THREE.Color(0xffc966),
+      emissiveIntensity: 0.92,
+      roughness: 0.2,
+      metalness: 0.1,
+    });
+    const doorGlowMat = new THREE.MeshStandardMaterial({
+      map: doorTex,
+      emissiveMap: doorTex,
+      emissive: new THREE.Color(0xffd275),
+      emissiveIntensity: 1.05,
+      roughness: 0.22,
+      metalness: 0.12,
+    });
+    const signPanelMat = new THREE.MeshStandardMaterial({
+      map: signTex,
+      emissiveMap: signTex,
+      emissive: new THREE.Color(0xffdf99),
+      emissiveIntensity: 0.42,
+      roughness: 0.48,
+      metalness: 0.18,
+    });
+
+    // --- 9a. Circular Stepped Plaza Disc (flush on curved globe surface) ---
+    const plazaGroup = new THREE.Group();
+    plazaGroup.scale.setScalar(BUILDING_SCALE);
+    const plazaDeckY = 0.12;
+    const baseSkirtDepth = 0.34; // sinks well into sphere curvature so zero floating gap!
+
+    // Outer recessed emerald-tinted brass rim
+    const outerRim = new THREE.Mesh(
+      new THREE.CylinderGeometry(PLAZA_R + 0.065, PLAZA_R + 0.095, baseSkirtDepth, 64),
+      new THREE.MeshStandardMaterial({ color: 0xc2d8cc, roughness: 0.58, metalness: 0.08 })
+    );
+    outerRim.position.y = plazaDeckY - baseSkirtDepth / 2 - 0.025;
+    outerRim.receiveShadow = true;
+    plazaGroup.add(outerRim);
+
+    // Main circular marble plaza disc
+    const plazaDisc = new THREE.Mesh(
+      new THREE.CylinderGeometry(PLAZA_R, PLAZA_R + 0.02, baseSkirtDepth, 64),
+      marbleMat
+    );
+    plazaDisc.position.y = plazaDeckY - baseSkirtDepth / 2;
+    plazaDisc.receiveShadow = true;
+    plazaDisc.castShadow = false;
+    plazaGroup.add(plazaDisc);
+
+    // Thin satin-gold perimeter inlay ring on plaza top
+    const plazaGoldRing = new THREE.Mesh(
+      new THREE.TorusGeometry(PLAZA_R - 0.03, 0.016, 12, 72),
+      goldMat
+    );
+    plazaGoldRing.rotation.x = Math.PI / 2;
+    plazaGoldRing.position.y = plazaDeckY + 0.005;
+    plazaGroup.add(plazaGoldRing);
+
+    // Low curved planter curb wrapping left & right edges of plaza (open at front steps)
+    const curbMat = ivoryWarmMat;
+    for (const side of [-1, 1]) {
+      const curbArc = new THREE.TorusGeometry(PLAZA_R - 0.10, 0.034, 8, 28, Math.PI * 0.66);
+      const curb = new THREE.Mesh(curbArc, curbMat);
+      curb.rotation.x = Math.PI / 2;
+      curb.rotation.z = side === 1 ? -Math.PI * 0.25 : Math.PI * 0.59;
+      curb.position.y = plazaDeckY + 0.018;
+      curb.castShadow = true;
+      curb.receiveShadow = true;
+      plazaGroup.add(curb);
+    }
+
+    // --- 9b. Building Massing (2-storey maroon & ivory heritage showroom) ---
+    const bGroup = new THREE.Group();
+    bGroup.position.y = plazaDeckY;
+    plazaGroup.add(bGroup);
+
+    const BW = 1.62;
+    const BD = 1.18;
+    const BH = 1.14;
+    const plinthH = 0.095;
+
+    // Raised stone plinth under building
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.16, plinthH, BD + 0.16), ivoryMat);
+    plinth.position.y = plinthH / 2;
+    plinth.castShadow = true;
+    plinth.receiveShadow = true;
+    bGroup.add(plinth);
+
+    // Front grand entrance steps (3 tiered stone steps leading down toward +Z)
+    for (let i = 0; i < 3; i++) {
+      const sh = plinthH * (1 - i * 0.3);
+      const sw = 0.52 + i * 0.05;
+      const sd = 0.09 + i * 0.075;
+      const step = new THREE.Mesh(new THREE.BoxGeometry(sw, sh, sd), ivoryMat);
+      step.position.set(0, sh / 2, BD / 2 + 0.08 + i * 0.068);
+      step.castShadow = true;
+      step.receiveShadow = true;
+      bGroup.add(step);
+    }
+
+    // Main maroon body
+    const body = new THREE.Mesh(new THREE.BoxGeometry(BW, BH, BD), maroonMat);
+    body.position.y = plinthH + BH / 2;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    bGroup.add(body);
+
+    // Ground trim band & mid-floor cornice band (ivory + thin gold strip)
+    const baseBand = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.05, 0.042, BD + 0.05), ivoryMat);
+    baseBand.position.y = plinthH + 0.021;
+    bGroup.add(baseBand);
+
+    const midBand = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.09, 0.058, BD + 0.09), ivoryMat);
+    midBand.position.y = plinthH + 0.57;
+    midBand.castShadow = true;
+    midBand.receiveShadow = true;
+    bGroup.add(midBand);
+
+    const midGold = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.11, 0.022, BD + 0.11), goldMat);
+    midGold.position.y = plinthH + 0.57;
+    bGroup.add(midGold);
+
+    // Upper bold roof cornice (layered ivory + gold crown)
+    const topY = plinthH + BH;
+    const upperGold = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.10, 0.036, BD + 0.10), goldMat);
+    upperGold.position.y = topY - 0.015;
+    bGroup.add(upperGold);
+
+    const upperCornice = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.16, 0.068, BD + 0.16), ivoryMat);
+    upperCornice.position.y = topY + 0.034;
+    upperCornice.castShadow = true;
+    upperCornice.receiveShadow = true;
+    bGroup.add(upperCornice);
+
+    // Parapet walls surrounding recessed flat rooftop
+    const parapetH = 0.15;
+    const parapetThick = 0.065;
+    const parapetY = topY + 0.068 + parapetH / 2;
+
+    // Rooftop recessed floor slab
+    const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(BW - 0.04, 0.04, BD - 0.04), ivoryWarmMat);
+    roofSlab.position.y = topY + 0.075;
+    roofSlab.receiveShadow = true;
+    bGroup.add(roofSlab);
+
+    // Subtle rooftop skylight frame so overhead view looks authentically architectural
+    const skyFrame = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.045, 0.42), ivoryMat);
+    skyFrame.position.set(0, topY + 0.11, -0.08);
+    bGroup.add(skyFrame);
+    const skyGlass = new THREE.Mesh(
+      new THREE.BoxGeometry(0.58, 0.02, 0.32),
+      new THREE.MeshStandardMaterial({ color: 0xe9cf8c, emissive: 0xffd578, emissiveIntensity: 0.35, roughness: 0.2, metalness: 0.4 })
+    );
+    skyGlass.position.set(0, topY + 0.132, -0.08);
+    bGroup.add(skyGlass);
+
+    // 4 parapet sides (front maroon panel framed by ivory rails)
+    const backP = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.04, parapetH, parapetThick), maroonDarkMat);
+    backP.position.set(0, parapetY, -BD / 2 + parapetThick / 2);
+    backP.castShadow = true;
+    bGroup.add(backP);
+    const backCap = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.09, 0.032, parapetThick + 0.045), ivoryMat);
+    backCap.position.set(0, parapetY + parapetH / 2 + 0.014, -BD / 2 + parapetThick / 2);
+    bGroup.add(backCap);
+
+    for (const side of [-1, 1]) {
+      const sp = new THREE.Mesh(new THREE.BoxGeometry(parapetThick, parapetH, BD + 0.04), maroonDarkMat);
+      sp.position.set(side * (BW / 2 - parapetThick / 2), parapetY, 0);
+      sp.castShadow = true;
+      bGroup.add(sp);
+      const sc = new THREE.Mesh(new THREE.BoxGeometry(parapetThick + 0.045, 0.032, BD + 0.09), ivoryMat);
+      sc.position.set(side * (BW / 2 - parapetThick / 2), parapetY + parapetH / 2 + 0.014, 0);
+      bGroup.add(sc);
+    }
+
+    const frontSideW = (BW - 0.78) / 2;
+    for (const side of [-1, 1]) {
+      const fp = new THREE.Mesh(new THREE.BoxGeometry(frontSideW, parapetH, parapetThick), maroonMat);
+      fp.position.set(side * (0.39 + frontSideW / 2), parapetY, BD / 2 - parapetThick / 2);
+      fp.castShadow = true;
+      bGroup.add(fp);
+      const fc = new THREE.Mesh(new THREE.BoxGeometry(frontSideW + 0.05, 0.032, parapetThick + 0.045), ivoryMat);
+      fc.position.set(side * (0.39 + frontSideW / 2), parapetY + parapetH / 2 + 0.014, BD / 2 - parapetThick / 2);
+      bGroup.add(fc);
+    }
+
+    // Raised Central Pediment Signboard ("PARAS NX / JEWELLERY")
+    const pedW = 0.88;
+    const pedH = 0.34;
+    const pedD = 0.11;
+    const pedY = topY + 0.068 + pedH / 2;
+
+    const pedBack = new THREE.Mesh(new THREE.BoxGeometry(pedW, pedH, pedD), ivoryMat);
+    pedBack.position.set(0, pedY, BD / 2 - 0.01);
+    pedBack.castShadow = true;
+    bGroup.add(pedBack);
+
+    const pedCrown = new THREE.Mesh(new THREE.BoxGeometry(pedW + 0.09, 0.042, pedD + 0.055), ivoryMat);
+    pedCrown.position.set(0, pedY + pedH / 2 + 0.018, BD / 2 - 0.004);
+    pedCrown.castShadow = true;
+    bGroup.add(pedCrown);
+
+    const pedGoldBar = new THREE.Mesh(new THREE.BoxGeometry(pedW + 0.04, 0.018, pedD + 0.032), goldMat);
+    pedGoldBar.position.set(0, pedY - pedH / 2 + 0.008, BD / 2 + 0.005);
+    bGroup.add(pedGoldBar);
+
+    const signFace = new THREE.Mesh(new THREE.PlaneGeometry(pedW - 0.075, pedH - 0.055), signPanelMat);
+    signFace.position.set(0, pedY + 0.004, BD / 2 + pedD / 2 - 0.008);
+    bGroup.add(signFace);
+
+    // Side & front architectural pilasters (ivory columns with gold capitals)
+    function addPilaster(x, z, w, d) {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(w, BH + 0.02, d), ivoryMat);
+      col.position.set(x, plinthH + BH / 2, z);
+      col.castShadow = true;
+      col.receiveShadow = true;
+      bGroup.add(col);
+      // Small brass collar under top cornice
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.025, 0.032, d + 0.025), goldMat);
+      cap.position.set(x, plinthH + BH - 0.06, z);
+      bGroup.add(cap);
+    }
+
+    // 4 front & 4 back pilasters (corners + flanking central bay)
+    const fxPositions = [-BW / 2 + 0.02, -0.275, 0.275, BW / 2 - 0.02];
+    for (const px of fxPositions) {
+      addPilaster(px, BD / 2 + 0.012, 0.088, 0.075);
+      addPilaster(px, -BD / 2 - 0.012, 0.088, 0.075);
+    }
+    // Side middle pilasters
+    for (const sx of [-BW / 2 - 0.012, BW / 2 + 0.012]) {
+      addPilaster(sx, 0, 0.072, 0.086);
+    }
+
+    // Helper: real 3D arched showroom window (extruded ivory arch surround + glowing recessed glass + brass mullions)
+    function createArchedWindow(winW, winH, mat) {
+      const g = new THREE.Group();
+      const archR = winW / 2;
+      const straightH = Math.max(0.05, winH - archR);
+
+      // Glowing arched glass plane
+      const glassShape = new THREE.Shape();
+      glassShape.moveTo(-archR, 0);
+      glassShape.lineTo(archR, 0);
+      glassShape.lineTo(archR, straightH);
+      glassShape.absarc(0, straightH, archR, 0, Math.PI, false);
+      glassShape.closePath();
+
+      const glassGeo = new THREE.ShapeGeometry(glassShape, 18);
+      // Normalize UVs [0..1]
+      const posAttr = glassGeo.attributes.position;
+      const uvArr = new Float32Array(posAttr.count * 2);
+      for (let i = 0; i < posAttr.count; i++) {
+        uvArr[i * 2] = (posAttr.getX(i) + archR) / winW;
+        uvArr[i * 2 + 1] = posAttr.getY(i) / winH;
+      }
+      glassGeo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+
+      const glassMesh = new THREE.Mesh(glassGeo, mat);
+      glassMesh.position.z = 0.008;
+      g.add(glassMesh);
+
+      // Ivory arched frame surround with hole
+      const frameT = 0.036;
+      const fR = archR + frameT;
+      const frameShape = new THREE.Shape();
+      frameShape.moveTo(-fR, -0.01);
+      frameShape.lineTo(fR, -0.01);
+      frameShape.lineTo(fR, straightH);
+      frameShape.absarc(0, straightH, fR, 0, Math.PI, false);
+      frameShape.closePath();
+
+      const hole = new THREE.Path();
+      hole.moveTo(-archR, 0);
+      hole.lineTo(archR, 0);
+      hole.lineTo(archR, straightH);
+      hole.absarc(0, straightH, archR, 0, Math.PI, false);
+      hole.closePath();
+      frameShape.holes.push(hole);
+
+      const frameGeo = new THREE.ExtrudeGeometry(frameShape, {
+        depth: 0.034,
+        bevelEnabled: true,
+        bevelThickness: 0.006,
+        bevelSize: 0.005,
+        bevelSegments: 2,
+        curveSegments: 18,
+      });
+      const frameMesh = new THREE.Mesh(frameGeo, ivoryMat);
+      frameMesh.position.z = -0.005;
+      frameMesh.castShadow = true;
+      g.add(frameMesh);
+
+      // Small gold keystone accent at crown of arch
+      const keystone = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.052, 0.044), goldMat);
+      keystone.position.set(0, winH + frameT * 0.45, 0.014);
+      g.add(keystone);
+
+      // Thin brass sill bar
+      const sill = new THREE.Mesh(new THREE.BoxGeometry(winW + frameT * 2 + 0.03, 0.022, 0.056), ivoryMat);
+      sill.position.set(0, -0.014, 0.016);
+      g.add(sill);
+
+      // Slim vertical & horizontal brass mullions
+      const mBar = new THREE.Mesh(new THREE.BoxGeometry(winW, 0.012, 0.014), goldSoftMat);
+      mBar.position.set(0, straightH, 0.014);
+      g.add(mBar);
+      const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.011, winH - 0.02, 0.012), goldSoftMat);
+      vBar.position.set(0, (winH - 0.02) / 2, 0.014);
+      g.add(vBar);
+
+      return g;
+    }
+
+    // Place front windows (3 bays × 2 storeys; centre ground bay is grand entrance)
+    const frontBayXs = [-0.54, 0, 0.54];
+    for (const bx of frontBayXs) {
+      const isCentre = bx === 0;
+      const gWin = createArchedWindow(isCentre ? 0.36 : 0.30, isCentre ? 0.45 : 0.40, isCentre ? doorGlowMat : windowGlowMat);
+      gWin.position.set(bx, plinthH + (isCentre ? 0.01 : 0.068), BD / 2 + 0.002);
+      bGroup.add(gWin);
+
+      const uWin = createArchedWindow(isCentre ? 0.34 : 0.29, 0.39, windowGlowMat);
+      uWin.position.set(bx, plinthH + 0.635, BD / 2 + 0.002);
+      bGroup.add(uWin);
+    }
+
+    // Rear windows (3 bays × 2 storeys so spinning 180° looks complete)
+    for (const bx of frontBayXs) {
+      const gWin = createArchedWindow(0.28, 0.39, windowGlowMat);
+      gWin.rotation.y = Math.PI;
+      gWin.position.set(bx, plinthH + 0.075, -BD / 2 - 0.002);
+      bGroup.add(gWin);
+
+      const uWin = createArchedWindow(0.28, 0.37, windowGlowMat);
+      uWin.rotation.y = Math.PI;
+      uWin.position.set(bx, plinthH + 0.635, -BD / 2 - 0.002);
+      bGroup.add(uWin);
+    }
+
+    // Side windows (2 bays × 2 storeys on left & right)
+    const sideBayZs = [-0.285, 0.285];
+    for (const side of [-1, 1]) {
+      for (const bz of sideBayZs) {
+        const gWin = createArchedWindow(0.28, 0.40, windowGlowMat);
+        gWin.rotation.y = side * (Math.PI / 2);
+        gWin.position.set(side * (BW / 2 + 0.002), plinthH + 0.072, bz);
+        bGroup.add(gWin);
+
+        const uWin = createArchedWindow(0.27, 0.38, windowGlowMat);
+        uWin.rotation.y = side * (Math.PI / 2);
+        uWin.position.set(side * (BW / 2 + 0.002), plinthH + 0.635, bz);
+        bGroup.add(uWin);
+      }
+    }
+
+    // Curved Gold-Trimmed Entrance Canopy / Portico
+    const canopyShape = new THREE.Shape();
+    canopyShape.moveTo(-0.27, 0);
+    canopyShape.lineTo(-0.27, 0.14);
+    canopyShape.quadraticCurveTo(-0.27, 0.25, 0, 0.25);
+    canopyShape.quadraticCurveTo(0.27, 0.25, 0.27, 0.14);
+    canopyShape.lineTo(0.27, 0);
+    canopyShape.closePath();
+
+    const canopyGeo = new THREE.ExtrudeGeometry(canopyShape, {
+      depth: 0.068,
+      bevelEnabled: true,
+      bevelThickness: 0.01,
+      bevelSize: 0.008,
+      bevelSegments: 2,
+      curveSegments: 20,
+    });
+    const canopyMesh = new THREE.Mesh(canopyGeo, ivoryMat);
+    canopyMesh.rotation.x = Math.PI / 2;
+    canopyMesh.position.set(0, plinthH + 0.50, BD / 2 + 0.005);
+    canopyMesh.castShadow = true;
+    canopyMesh.receiveShadow = true;
+    bGroup.add(canopyMesh);
+
+    // Satin gold curved fascia trim around canopy edge
+    const canopyRim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.265, 0.018, 10, 28, Math.PI),
+      goldMat
+    );
+    canopyRim.rotation.x = Math.PI / 2;
+    canopyRim.position.set(0, plinthH + 0.475, BD / 2 + 0.01);
+    canopyRim.scale.set(1.02, 0.96, 1.0);
+    bGroup.add(canopyRim);
+
+    // Two slender brass-capped colonnettes supporting canopy
+    for (const side of [-1, 1]) {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.021, 0.44, 14), goldMat);
+      col.position.set(side * 0.21, plinthH + 0.22, BD / 2 + 0.17);
+      col.castShadow = true;
+      bGroup.add(col);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.036, 14), ivoryMat);
+      base.position.set(side * 0.21, plinthH + 0.018, BD / 2 + 0.17);
+      bGroup.add(base);
+    }
+
+    // Warm golden entrance glow light spilling softly across the steps
+    const doorLight = new THREE.PointLight(0xffcb66, 0.85, 3.0, 1.9);
+    doorLight.position.set(0, plinthH + 0.32, BD / 2 + 0.34);
+    bGroup.add(doorLight);
+
+    // --- 9c. Sculpted Miniature Trees & Boxwood Shrubs ---
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5d432f, roughness: 0.92 });
+    const leafDark = new THREE.MeshStandardMaterial({ color: 0x165331, roughness: 0.85 });
+    const leafMid = new THREE.MeshStandardMaterial({ color: 0x227244, roughness: 0.8 });
+    const leafLight = new THREE.MeshStandardMaterial({ color: 0x318c54, roughness: 0.78 });
+
+    function addMiniTree(x, z, scale) {
+      const t = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.016 * scale, 0.026 * scale, 0.22 * scale, 8), trunkMat);
+      trunk.position.y = 0.11 * scale;
+      trunk.castShadow = true;
+      t.add(trunk);
+
+      const blobs = [
+        [0, 0.28, 0, 0.12, leafMid],
+        [-0.075, 0.24, 0.04, 0.088, leafDark],
+        [0.075, 0.24, -0.03, 0.085, leafDark],
+        [0.03, 0.33, 0.04, 0.078, leafLight],
+        [-0.03, 0.34, -0.04, 0.074, leafLight],
+        [0, 0.22, 0.075, 0.07, leafMid],
+      ];
+      for (const [bx, by, bz, br, mat] of blobs) {
+        const m = new THREE.Mesh(new THREE.IcosahedronGeometry(br * scale, 1), mat);
+        m.position.set(bx * scale, by * scale, bz * scale);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        t.add(m);
+      }
+      t.position.set(x, plazaDeckY, z);
+      plazaGroup.add(t);
+    }
+
+    function addShrub(x, z, sx, sy, sz) {
+      const s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.068, 1), Math.random() > 0.45 ? leafMid : leafDark);
+      s.scale.set(sx, sy, sz);
+      s.position.set(x, plazaDeckY + 0.04 * sy, z);
+      s.castShadow = true;
+      s.receiveShadow = true;
+      plazaGroup.add(s);
+    }
+
+    // Lush framing corner trees (match reference.png silhouettes)
+    addMiniTree(-0.98, 0.12, 1.05);
+    addMiniTree(0.98, 0.08, 1.0);
+    addMiniTree(-0.88, -0.52, 0.72);
+    addMiniTree(0.88, -0.48, 0.76);
+
+    // Trimmed low hedges along plaza front flanks
+    const hedgeSpots = [
+      [-0.78, 0.62, 1.15, 0.78, 0.95],
+      [-0.64, 0.74, 1.05, 0.72, 0.92],
+      [-0.49, 0.80, 0.95, 0.68, 0.85],
+      [0.49, 0.80, 0.95, 0.68, 0.85],
+      [0.64, 0.74, 1.05, 0.72, 0.92],
+      [0.78, 0.62, 1.15, 0.78, 0.95],
+      [-0.98, 0.36, 0.92, 0.76, 1.05],
+      [0.98, 0.34, 0.92, 0.76, 1.05],
+      [-0.96, -0.22, 1.0, 0.74, 1.1],
+      [0.96, -0.22, 1.0, 0.74, 1.1],
+    ];
+    for (const [hx, hz, sx, sy, sz] of hedgeSpots) addShrub(hx, hz, sx, sy, sz);
+
+    siteGroup.add(plazaGroup);
+
+    // ------------------------------------------------------------------
+    // 10. Translucent Emerald Glass Dome (luminous wide cloche with bright rim)
+    // ------------------------------------------------------------------
+    const DOME_H = 2.95;
+    function localSphereDrop(rLocal) {
+      return sphereYDrop(rLocal * SITE_SCALE) / SITE_SCALE;
+    }
+    const domeBaseDrop = localSphereDrop(DOME_R);
+
+    function domeProfileAt(t) {
+      // t = 0 at base lip (hugging globe curve), t = 1 at crown apex
+      // Tall wide luxury cloche enclosing the 1.59x building cleanly like reference.png
+      const ang = t * (Math.PI * 0.5);
+      const flare = 1.0 + Math.pow(1.0 - t, 3.0) * 0.04;
+      const r = DOME_R * Math.cos(ang) * flare;
+      const yBase = -localSphereDrop(Math.min(DOME_R + 0.14, r));
+      const y = yBase + Math.pow(Math.sin(ang), 0.80) * (DOME_H + domeBaseDrop);
+      return { r, y };
+    }
+
+    const domePts = [];
+    for (let i = 0; i <= 40; i++) {
+      const p = domeProfileAt(i / 40);
+      domePts.push(new THREE.Vector2(Math.max(0.001, p.r), p.y));
+    }
+    const domeGeo = new THREE.LatheGeometry(domePts, 96);
+
+    // Subtle inner wall pass for authentic thick-glass emerald volume
+    const domeBackMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.BackSide,
+      uniforms: {
+        uRimColor: { value: new THREE.Color('#2ad694') },
+        uDeepColor: { value: new THREE.Color('#0c7b58') },
+      },
+      vertexShader: `
+        varying vec3 vNormalW;
+        varying vec3 vPosW;
+        varying float vHeightT;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vPosW = wp.xyz;
+          vNormalW = normalize(mat3(modelMatrix) * normal);
+          vHeightT = clamp((position.y + 0.30) / 3.25, 0.0, 1.0);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uRimColor;
+        uniform vec3 uDeepColor;
+        varying vec3 vNormalW;
+        varying vec3 vPosW;
+        varying float vHeightT;
+        void main() {
+          vec3 N = -normalize(vNormalW);
+          vec3 V = normalize(cameraPosition - vPosW);
+          float ndv = clamp(dot(N, V), 0.0, 1.0);
+          float fres = pow(1.0 - ndv, 2.0);
+          float baseBand = smoothstep(0.26, 0.0, vHeightT) * 0.14;
+          vec3 col = mix(uDeepColor, uRimColor, fres * 0.7 + vHeightT * 0.3);
+          float alpha = clamp(0.03 + fres * 0.22 + baseBand, 0.0, 0.32);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
+    });
+    const domeBackMesh = new THREE.Mesh(domeGeo, domeBackMat);
+    domeBackMesh.renderOrder = 5;
+    siteGroup.add(domeBackMesh);
+
+    const domeMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.FrontSide,
+      uniforms: {
+        uRimColor: { value: new THREE.Color('#1bd089') },
+        uGlowRim: { value: new THREE.Color('#9af8d2') },
+        uDeepColor: { value: new THREE.Color('#096c4c') },
+        uBodyColor: { value: new THREE.Color('#5be0ad') },
+        uFrostColor: { value: new THREE.Color('#c8f6e3') },
+        uSpecDir: { value: new THREE.Vector3(-0.46, 0.72, 0.52).normalize() },
+      },
+      vertexShader: `
+        varying vec3 vNormalW;
+        varying vec3 vPosW;
+        varying float vHeightT;
+        varying float vFrontness;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vPosW = wp.xyz;
+          vNormalW = normalize(mat3(modelMatrix) * normal);
+          vHeightT = clamp((position.y + 0.30) / 3.25, 0.0, 1.0);
+          vFrontness = clamp(position.z / 2.68, -1.0, 1.0);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uRimColor;
+        uniform vec3 uGlowRim;
+        uniform vec3 uDeepColor;
+        uniform vec3 uBodyColor;
+        uniform vec3 uFrostColor;
+        uniform vec3 uSpecDir;
+        varying vec3 vNormalW;
+        varying vec3 vPosW;
+        varying float vHeightT;
+        varying float vFrontness;
+        void main() {
+          vec3 N = normalize(vNormalW);
+          vec3 V = normalize(cameraPosition - vPosW);
+          float ndv = clamp(dot(N, V), 0.0, 1.0);
+          float fres = pow(1.0 - ndv, 1.75);
+          float fresBright = pow(1.0 - ndv, 3.6);
+          float fresEdge = pow(1.0 - ndv, 6.0);
+
+          // Clear translucent emerald centre rising smoothly into a rich luminous emerald rim
+          float alpha = 0.065 + fres * 0.42 + fresBright * 0.34 + fresEdge * 0.24;
+
+          // Broad silky upper-left & subtle right studio glass reflections
+          vec3 H1 = normalize(uSpecDir + V);
+          float spec1 = pow(max(dot(N, H1), 0.0), 26.0);
+          vec3 H2 = normalize(normalize(vec3(0.58, 0.62, 0.42)) + V);
+          float spec2 = pow(max(dot(N, H2), 0.0), 34.0) * 0.65;
+          float archGlint = pow(max(dot(N, normalize(vec3(-0.15, 0.96, 0.22) + V)), 0.0), 16.0) * 0.28;
+
+          // Subtle luminous jade frosted lip at bottom front so PARAS NX text pops crisply
+          float baseLip = smoothstep(0.26, 0.0, vHeightT);
+          float frontBand = baseLip * smoothstep(-0.1, 0.65, vFrontness) * 0.34;
+
+          alpha = clamp(alpha + baseLip * 0.24 + frontBand * 0.45 + spec1 * 0.42 + spec2 * 0.26 + archGlint * 0.18, 0.0, 0.88);
+
+          vec3 col = mix(uBodyColor, uRimColor, clamp(fres * 1.15, 0.0, 1.0));
+          col = mix(col, uDeepColor, baseLip * (1.0 - fresBright) * 0.50);
+          col = mix(col, uFrostColor, frontBand * 0.92);
+          col = mix(col, uGlowRim, fresEdge * 0.85);
+          col += vec3(0.92, 1.0, 0.96) * (spec1 * 0.82 + spec2 * 0.58 + archGlint * 0.42);
+
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
+    });
+
+    const domeMesh = new THREE.Mesh(domeGeo, domeMat);
+    domeMesh.renderOrder = 6;
+    siteGroup.add(domeMesh);
+
+    // Crisp luminous emerald glass base rim + satin gold inner bevel hugging the globe curve
+    const lipPts = [];
+    for (let i = 0; i <= 96; i++) {
+      const a = (i / 96) * Math.PI * 2;
+      const p0 = domeProfileAt(0.0);
+      lipPts.push(new THREE.Vector3(Math.sin(a) * p0.r, p0.y + 0.012, Math.cos(a) * p0.r));
+    }
+    const lipCurve = new THREE.CatmullRomCurve3(lipPts, true);
+    const lipGeo = new THREE.TubeGeometry(lipCurve, 96, 0.038, 10, true);
+    const lipMat = new THREE.MeshBasicMaterial({
+      color: 0x26cf8c,
+      transparent: true,
+      opacity: 0.78,
+      depthWrite: false,
+    });
+    const lipMesh = new THREE.Mesh(lipGeo, lipMat);
+    lipMesh.renderOrder = 7;
+    siteGroup.add(lipMesh);
+
+    // Warm satin gold rim highlight along the bottom base curve
+    const goldLipGeo = new THREE.TubeGeometry(lipCurve, 96, 0.015, 6, true);
+    const goldLipMat = new THREE.MeshBasicMaterial({
+      color: 0xf1d07e,
+      transparent: true,
+      opacity: 0.82,
+      depthWrite: false,
+    });
+    const goldLipMesh = new THREE.Mesh(goldLipGeo, goldLipMat);
+    goldLipMesh.position.y = 0.022;
+    goldLipMesh.renderOrder = 8;
+    siteGroup.add(goldLipMesh);
+
+    // ------------------------------------------------------------------
+    // 11. Curved "PARAS NX" Serif Lettering wrapped across Dome Front
+    //     Deep royal emerald #0b4f3a with warm satin-gold edge!
+    // ------------------------------------------------------------------
+    function createDomeWordmarkTexture() {
+      const c = document.createElement('canvas');
+      c.width = 2048;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      // Subtle curved delicate gold underline flourish beneath the wordmark
+      ctx.strokeStyle = 'rgba(218, 179, 98, 0.85)';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(260, 412);
+      ctx.quadraticCurveTo(1024, 444, 1788, 412);
+      ctx.stroke();
+
+      const text = 'PARAS NX';
+      const fontSpec = '700 288px "Cinzel", Georgia, "Times New Roman", serif';
+      ctx.font = fontSpec;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+
+      // Track letters elegantly across the dome front
+      const chars = text.split('');
+      const tracking = 34;
+      let totalW = 0;
+      const widths = chars.map((ch) => {
+        const w = ctx.measureText(ch).width * (ch === ' ' ? 0.72 : 1.0);
+        totalW += w;
+        return w;
+      });
+      totalW += tracking * (chars.length - 1);
+
+      let x = (c.width - totalW) / 2;
+      const y = 248;
+
+      // Soft luminous mint-ivory halo so letters stay crisp over emerald dots
+      ctx.save();
+      ctx.shadowColor = 'rgba(232, 255, 245, 0.92)';
+      ctx.shadowBlur = 26;
+      ctx.strokeStyle = 'rgba(232, 255, 245, 0.85)';
+      ctx.lineWidth = 34;
+      ctx.lineJoin = 'round';
+      let hx = x;
+      for (let i = 0; i < chars.length; i++) {
+        if (chars[i] !== ' ') ctx.strokeText(chars[i], hx, y);
+        hx += widths[i] + tracking;
+      }
+      ctx.restore();
+
+      // Gold outer bevel stroke with soft depth shadow
+      ctx.save();
+      ctx.shadowColor = 'rgba(7, 45, 32, 0.42)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 6;
+      const goldGrad = ctx.createLinearGradient(0, 100, 0, 395);
+      goldGrad.addColorStop(0, '#fff0ba');
+      goldGrad.addColorStop(0.5, '#d5a340');
+      goldGrad.addColorStop(1, '#fae39c');
+      ctx.strokeStyle = goldGrad;
+      ctx.lineWidth = 22;
+      ctx.lineJoin = 'round';
+
+      let sx = x;
+      for (let i = 0; i < chars.length; i++) {
+        if (chars[i] !== ' ') ctx.strokeText(chars[i], sx, y);
+        sx += widths[i] + tracking;
+      }
+      ctx.restore();
+
+      // Deep emerald fill with subtle vertical satin sheen
+      const emGrad = ctx.createLinearGradient(0, 110, 0, 380);
+      emGrad.addColorStop(0, '#0f6d4f');
+      emGrad.addColorStop(0.5, '#074632');
+      emGrad.addColorStop(1, '#042e20');
+      ctx.fillStyle = emGrad;
+
+      let fx = x;
+      for (let i = 0; i < chars.length; i++) {
+        if (chars[i] !== ' ') ctx.fillText(chars[i], fx, y);
+        fx += widths[i] + tracking;
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    function createCurvedDomeBannerGeo(halfAzimuth, tMin, tMax, segsU, segsV, offset) {
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+      for (let iv = 0; iv <= segsV; iv++) {
+        const vt = iv / segsV;
+        const prof = domeProfileAt(THREE.MathUtils.lerp(tMin, tMax, vt));
+        const r = prof.r + offset;
+        const y = prof.y + offset * 0.28;
+        for (let iu = 0; iu <= segsU; iu++) {
+          const ut = iu / segsU;
+          const az = THREE.MathUtils.lerp(-halfAzimuth, halfAzimuth, ut);
+          positions.push(Math.sin(az) * r, y, Math.cos(az) * r);
+          uvs.push(ut, vt);
+        }
+      }
+      const stride = segsU + 1;
+      for (let iv = 0; iv < segsV; iv++) {
+        for (let iu = 0; iu < segsU; iu++) {
+          const a = iv * stride + iu;
+          const b = a + 1;
+          const c = a + stride;
+          const d = c + 1;
+          indices.push(a, b, d);
+          indices.push(a, d, c);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      return geo;
+    }
+
+    const domeTextTex = createDomeWordmarkTexture();
+    // Angle text cleanly toward the viewer across the front lower dome arc
+    const domeTextGeo = createCurvedDomeBannerGeo(0.92, 0.04, 0.255, 64, 16, 0.068);
+    const domeTextMat = new THREE.MeshBasicMaterial({
+      map: domeTextTex,
+      transparent: true,
+      depthWrite: false,
+      depthTest: true,
+      side: THREE.FrontSide,
+    });
+    const domeTextMesh = new THREE.Mesh(domeTextGeo, domeTextMat);
+    domeTextMesh.rotation.y = -HERO_YAW * 0.85;
+    domeTextMesh.renderOrder = 10;
+    siteGroup.add(domeTextMesh);
+
+    // Ensure Cinzel webfont finishes loading, then crisp-redraw canvas textures
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        const refreshedSign = createSignTexture();
+        signPanelMat.map.dispose();
+        signPanelMat.map = refreshedSign;
+        signPanelMat.emissiveMap = refreshedSign;
+        signPanelMat.needsUpdate = true;
+
+        const refreshedBanner = createDomeWordmarkTexture();
+        domeTextMat.map.dispose();
+        domeTextMat.map = refreshedBanner;
+        domeTextMat.needsUpdate = true;
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // 12. Subtle Interaction: Drag to Spin (damped, clamped tilt, eases back)
+    //     + Wheel / Pinch Slight Zoom Clamp
+    // ------------------------------------------------------------------
+    let userYaw = HERO_YAW;
+    let userPitch = 0;
+    let targetYaw = HERO_YAW;
+    let targetPitch = 0;
+    let isDragging = false;
+    let hasInteracted = false;
+    let activePointers = new Map();
+    let prevPointer = null;
+    let prevPinchDist = null;
+
+    function markInteracted() {
+      if (!hasInteracted) {
+        hasInteracted = true;
+        hintChip.classList.add('is-interacted');
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      canvas.setPointerCapture?.(e.pointerId);
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size === 1) {
+        isDragging = true;
+        prevPointer = { x: e.clientX, y: e.clientY };
+        prevPinchDist = null;
+        markInteracted();
+      } else if (activePointers.size === 2) {
+        const pts = [...activePointers.values()];
+        prevPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        isDragging = false;
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 2) {
+        const pts = [...activePointers.values()];
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (prevPinchDist) {
+          const delta = (prevPinchDist - dist) * 0.0025;
+          targetZoom = THREE.MathUtils.clamp(targetZoom + delta, 0.80, 1.32);
+        }
+        prevPinchDist = dist;
+        return;
+      }
+
+      if (!isDragging || !prevPointer) return;
+      const dx = e.clientX - prevPointer.x;
+      const dy = e.clientY - prevPointer.y;
+      prevPointer = { x: e.clientX, y: e.clientY };
+
+      targetYaw = THREE.MathUtils.clamp(targetYaw + dx * 0.0062, -1.05, 1.05);
+      targetPitch = THREE.MathUtils.clamp(targetPitch + dy * 0.0046, -0.34, 0.38);
+    });
+
+    function endPointer(e) {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size === 0) {
+        isDragging = false;
+        prevPointer = null;
+        prevPinchDist = null;
+      } else if (activePointers.size === 1) {
+        const remaining = [...activePointers.values()][0];
+        isDragging = true;
+        prevPointer = { x: remaining.x, y: remaining.y };
+        prevPinchDist = null;
+      }
+    }
+
+    canvas.addEventListener('pointerup', endPointer);
+    canvas.addEventListener('pointercancel', endPointer);
+    canvas.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse' && activePointers.has(e.pointerId) && !canvas.hasPointerCapture?.(e.pointerId)) {
+        endPointer(e);
+      }
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      markInteracted();
+      targetZoom = THREE.MathUtils.clamp(targetZoom + e.deltaY * 0.00075, 0.80, 1.32);
+    }, { passive: false });
+
+    // Keyboard accessibility for canvas rotation
+    canvas.addEventListener('keydown', (e) => {
+      const step = 0.14;
+      if (e.key === 'ArrowLeft') { targetYaw = THREE.MathUtils.clamp(targetYaw - step, -1.05, 1.05); markInteracted(); }
+      else if (e.key === 'ArrowRight') { targetYaw = THREE.MathUtils.clamp(targetYaw + step, -1.05, 1.05); markInteracted(); }
+      else if (e.key === 'ArrowUp') { targetPitch = THREE.MathUtils.clamp(targetPitch - step * 0.6, -0.34, 0.38); markInteracted(); }
+      else if (e.key === 'ArrowDown') { targetPitch = THREE.MathUtils.clamp(targetPitch + step * 0.6, -0.34, 0.38); markInteracted(); }
+    });
+
+    window.addEventListener('resize', () => {
+      updateCameraBounds();
+      renderFrame();
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        updateCameraBounds();
+        renderFrame();
+      });
+    }
+
+    updateCameraBounds();
+
+    // ------------------------------------------------------------------
+    // 13. Animation Loop — building stands rock-solid still;
+    //     ONLY the concentric emerald ripples expand (+ gentle globe drift)
+    // ------------------------------------------------------------------
+    const clock = new THREE.Clock();
+    let elapsed = 0;
+
+    function renderFrame() {
+      worldGroup.rotation.y = userYaw;
+      worldGroup.rotation.x = userPitch;
+
+      const dist = responsiveBaseDist * zoomFactor;
+      camera.position.copy(baseCamTarget).addScaledVector(BASE_CAM_DIR, dist);
+      camera.lookAt(baseCamTarget);
+
+      renderer.render(scene, camera);
+    }
+
+    // Paint an immediate frame synchronously before the first rAF
+    renderFrame();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      elapsed += dt;
+
+      // Update ripples (frozen gently when prefers-reduced-motion)
+      rippleMat.uniforms.uTime.value = elapsed;
+      rippleMat.uniforms.uReduced.value = prefersReduced ? 1.0 : 0.0;
+
+      // Release eases smoothly back to India front-centre; very slow, dignified idle drift
+      if (!isDragging) {
+        const idleYaw = prefersReduced ? HERO_YAW : HERO_YAW + Math.sin(elapsed * 0.14) * 0.06;
+        const idlePitch = prefersReduced ? 0 : Math.sin(elapsed * 0.095) * 0.01;
+        targetYaw += (idleYaw - targetYaw) * Math.min(1, dt * 1.9);
+        targetPitch += (idlePitch - targetPitch) * Math.min(1, dt * 2.1);
+      }
+
+      const damp = Math.min(1, dt * 6.5);
+      userYaw += (targetYaw - userYaw) * damp;
+      userPitch += (targetPitch - userPitch) * damp;
+      zoomFactor += (targetZoom - zoomFactor) * Math.min(1, dt * 6.0);
+
+      renderFrame();
+    }
+
+    animate();
+  </script>
+</body>
+</html>
