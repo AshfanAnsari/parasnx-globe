@@ -51,7 +51,8 @@
       height: 100dvh;
       overflow: hidden;
       background:
-        radial-gradient(ellipse 88% 72% at 50% 24%, #fcfaf4 0%, #f5efe2 48%, #e6ede6 86%, #d9e5dc 100%);
+        radial-gradient(ellipse 75% 55% at 50% 42%, rgba(190,205,190,.55) 0%, rgba(90,110,100,.25) 45%, transparent 72%),
+        linear-gradient(180deg, #d3ccbd 0%, #a9a894 18%, #5d6d63 38%, #223a33 62%, #081713 100%);
       color: var(--ink);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
@@ -67,7 +68,7 @@
       pointer-events: none;
       z-index: 2;
       background:
-        radial-gradient(ellipse 98% 92% at 50% 46%, transparent 56%, rgba(16, 44, 34, 0.085) 100%);
+        radial-gradient(ellipse 98% 92% at 50% 46%, transparent 52%, rgba(0,0,0,.38) 100%);
     }
 
     main {
@@ -100,7 +101,7 @@
     /* Corner micro-labels */
     .corner-label {
       position: fixed;
-      top: 46%;
+      top: 39%;
       z-index: 10;
       pointer-events: none;
       font-family: var(--font-sans);
@@ -173,12 +174,23 @@
       color: #5a4020;
     }
 
+    /* VISIT US = background mountains: BEHIND the globe canvas (z 1),
+       so dome/building/globe occlude the lower letterforms. */
+    .bg-words {
+      position: fixed;
+      top: 13vh;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 0;
+      pointer-events: none;
+      text-align: center;
+    }
+
     .hero-title-wrap {
       position: relative;
       display: flex;
       align-items: flex-start;
       justify-content: center;
-      height: clamp(240px, 33vh, 330px);
       overflow: visible;
     }
 
@@ -186,7 +198,7 @@
       font-family: var(--font-condensed);
       font-optical-sizing: auto;
       font-weight: 500;
-      font-size: clamp(9rem, 19.5vw, 17.5rem);
+      font-size: clamp(11rem, 27vw, 27rem);
       line-height: 0.82;
       letter-spacing: 0.01em;
       text-transform: uppercase;
@@ -196,13 +208,19 @@
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      transform: scaleX(0.66) scaleY(1.30);
+      transform: scaleX(0.62) scaleY(1.38);
       transform-origin: center top;
       filter: drop-shadow(0 1px 0 rgba(255, 250, 238, 0.8));
     }
 
     .hero-subtitle {
-      margin-top: clamp(14px, 2.4vh, 26px);
+      position: fixed;
+      top: 47.5vh;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9;
+      pointer-events: none;
+      white-space: nowrap;
       display: inline-flex;
       align-items: center;
       gap: 12px;
@@ -540,14 +558,44 @@
       .eyebrow-stack{gap:8px}
       .eyebrow-primary{font-size:.58rem;letter-spacing:.42em;padding-left:.42em}
       .eyebrow-secondary{font-size:.92rem;letter-spacing:.34em;padding-left:.34em}
-      .hero-title-wrap{height:112px}
-      .hero-title{font-size:6.2rem;transform:scaleX(.72) scaleY(1.15)}
-      .hero-subtitle{font-size:.78rem;letter-spacing:.52em;padding-left:.52em;margin-top:8px}
-      .corner-label{top:38%;font-size:.58rem}
+      .bg-words{top:14.5vh}
+      .hero-title{font-size:29vw;transform:scaleX(.70) scaleY(1.45)}
+      .hero-subtitle{top:31.5vh;font-size:.78rem;letter-spacing:.52em;padding-left:.52em}
+      .corner-label{top:36%;font-size:.58rem}
       .corner-left{left:16px}.corner-right{right:16px}
       .pillars-stack{left:16px;bottom:84px;font-size:.58rem}
       .pillars-stack .pillar-rule{height:20px}
       .cta-btn{font-size:.78rem;padding:13px 10px}
+    }
+
+    /* Screenshot layout: PARAS NX huge background, globe foreground, cards, no navbar */
+    .bg-words{top:15vh;left:2.5vw;transform:none;text-align:left}
+    .hero-title{font-family:var(--font-sans);font-weight:500;font-size:12.6vw;letter-spacing:-.035em;line-height:.95;color:#0c2d26;background:none;-webkit-text-fill-color:#0c2d26;transform:scaleX(.84);transform-origin:left top;filter:none}
+    .info-cards{position:fixed;top:17.5vh;right:3vw;z-index:10;display:flex;gap:12px}
+    .info-card{width:13.2vw;min-width:168px;border-radius:14px;padding:18px;text-decoration:none;display:block;box-shadow:0 18px 40px rgba(0,0,0,.22)}
+    .info-card.light{background:#f4f4f1;color:#101613}
+    .info-card.dark{background:rgba(38,42,40,.82);color:#f2f2ee;backdrop-filter:blur(10px)}
+    .info-card .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .info-card h2{font-size:15px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;line-height:1.25}
+    .info-card p{margin-top:26px;font-size:13px;opacity:.72}
+    .card-icon{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;flex-shrink:0}
+    .light .card-icon{background:#111;color:#fff}.dark .card-icon{background:#e8e8e2;color:#111}
+    .visit-copy{position:fixed;left:3vw;bottom:5.5vh;z-index:10;color:#fff;pointer-events:none}
+    .visit-copy h2{font-size:clamp(24px,2.3vw,36px);font-weight:500;letter-spacing:-.01em}
+    .visit-copy p{margin-top:7px;font-size:14px;color:rgba(255,255,255,.74)}
+    .explore-pill{position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);z-index:10;display:inline-flex;align-items:center;gap:16px;background:#f5f5f1;color:#111;border-radius:999px;padding:9px 10px 9px 24px;text-decoration:none;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 16px 36px rgba(0,0,0,.3)}
+    .explore-pill span:last-child{width:34px;height:34px;border-radius:50%;background:#0d0f0e;color:#fff;display:grid;place-items:center;font-size:16px}
+    .loc-copy{position:fixed;right:3vw;bottom:6vh;z-index:10;color:rgba(255,255,255,.82);font-size:13px;pointer-events:none}
+    @media (max-width:640px){
+      .bg-words{top:6vh;left:4vw}
+      .hero-title{font-size:17.5vw}
+      .info-cards{top:19vh;right:4vw;left:4vw;gap:10px}
+      .info-card{flex:1;width:auto;min-width:0;padding:14px}
+      .info-card p{margin-top:16px;font-size:12px}
+      .visit-copy{left:5vw;bottom:118px}
+      .visit-copy h2{font-size:27px}
+      .explore-pill{bottom:34px;white-space:nowrap;font-size:11px;padding-left:20px}
+      .loc-copy{right:5vw;bottom:92px;font-size:12px}
     }
     @media (prefers-reduced-motion: reduce) {
       .drag-hint,
@@ -558,19 +606,22 @@
   </style>
 </head>
 <body>
-  <div class="corner-label corner-left" aria-label="1 Gram Gold">1 Gram<br />Gold</div>
-  <div class="corner-label corner-right" aria-label="Flagship Showroom">Flagship<br />Showroom</div>
-
-  <header class="editorial-header" aria-label="Paras NX Hi Gold Begum Bazar">
-    <div class="eyebrow-stack">
-      <span class="eyebrow-primary">PARAS NX &middot; HI GOLD</span>
-      <span class="eyebrow-secondary">BEGUM BAZAR</span>
-    </div>
+  <div class="bg-words">
     <div class="hero-title-wrap">
-      <h1 class="hero-title">VISIT US</h1>
+      <h1 class="hero-title">PARAS NX</h1>
     </div>
-    <p class="hero-subtitle">OF HYDERABAD</p>
-  </header>
+  </div>
+
+  <div class="info-cards">
+    <a class="info-card light" href="https://wa.me/919515232063?text=Hello%20Paras%20NX%2C%20I%20would%20like%20to%20book%20a%20visit." target="_blank" rel="noopener noreferrer" aria-label="Book a visit on WhatsApp">
+      <div class="card-top"><h2>1 Gram<br />Gold</h2><span class="card-icon">&#8599;</span></div>
+      <p>Flagship Showroom</p>
+    </a>
+    <a class="info-card dark" href="https://www.google.com/maps/search/?api=1&amp;query=Paras+NX+Hi+Gold+Begum+Bazar+Hyderabad" target="_blank" rel="noopener noreferrer" aria-label="Get directions">
+      <div class="card-top"><h2>Begum<br />Bazar</h2><span class="card-icon">&#8599;</span></div>
+      <p>Hyderabad</p>
+    </a>
+  </div>
 
   <main>
     <canvas
@@ -581,56 +632,12 @@
     <div class="vignette" aria-hidden="true"></div>
   </main>
 
-  <aside class="pillars-stack" aria-label="Brand pillars">
-    <span>Heritage</span>
-    <span>Craft</span>
-    <span>Trust</span>
-    <span class="pillar-rule" aria-hidden="true"></span>
-    <span class="pillar-loc">Begum Bazar, Hyderabad</span>
-  </aside>
-
-  <div class="drag-hint" id="hint-chip" aria-hidden="true">
-    <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M56 128H200" />
-      <path d="M88 96L56 128L88 160" />
-      <path d="M168 96L200 128L168 160" />
-    </svg>
-    <span>Drag</span>
+  <div class="visit-copy">
+    <h2>Visit us in Hyderabad</h2>
+    <p>Experience the heritage of 1 gram gold jewelry.</p>
   </div>
-
-  <footer class="bottom-dock" aria-label="Showroom actions">
-    <a
-      class="cta-btn cta-primary"
-      href="https://www.google.com/maps/search/?api=1&amp;query=Paras+NX+Hi+Gold+Begum+Bazar+Hyderabad"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Get directions to Paras NX Hi Gold in Begum Bazar, Hyderabad"
-    >
-      <!-- Phosphor-style MapPin inline SVG -->
-      <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="128" cy="104" r="32" />
-        <path d="M208 104c0 72-80 128-80 128s-80-56-80-128a80 80 0 0 1 160 0Z" />
-      </svg>
-      <span>Get Directions</span>
-    </a>
-    <a
-      class="cta-btn cta-secondary"
-      href="https://wa.me/919515232063?text=Hello%20Paras%20NX%20%C2%B7%20Hi%20Gold%2C%20I%20would%20like%20to%20book%20a%20visit%20to%20your%20Begum%20Bazar%20showroom%20in%20Hyderabad."
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Book a visit to Paras NX on WhatsApp"
-    >
-      <!-- Phosphor-style CalendarCheck inline SVG -->
-      <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="40" y="40" width="176" height="176" rx="16" />
-        <line x1="176" y1="24" x2="176" y2="56" />
-        <line x1="80" y1="24" x2="80" y2="56" />
-        <line x1="40" y1="88" x2="216" y2="88" />
-        <path d="M92 152l24 24 48-48" />
-      </svg>
-      <span>Book a Visit</span>
-    </a>
-  </footer>
+  <a class="explore-pill" href="https://www.google.com/maps/search/?api=1&amp;query=Paras+NX+Hi+Gold+Begum+Bazar+Hyderabad" target="_blank" rel="noopener noreferrer"><span>Explore Showroom</span><span>&#8599;</span></a>
+  <div class="loc-copy">Begum Bazar, Hyderabad</div>
 
   <div class="webgl-fallback" id="webgl-fallback" role="alert">
     <div class="fallback-card">
@@ -805,20 +812,20 @@
         camera.fov = 42;
         const vTan = Math.tan((camera.fov * Math.PI) / 360);
         const hTan = vTan * aspect;
-        const desiredHalfW = 4.10;
-        responsiveBaseDist = Math.max(21.4, desiredHalfW / Math.max(0.12, hTan));
-        baseCamTarget.set(0, 15.65, 0.24);
+        const desiredHalfW = 3.35;
+        responsiveBaseDist = Math.max(17.6, desiredHalfW / Math.max(0.12, hTan));
+        baseCamTarget.set(0, 15.95, 0.24);
       } else if (aspect < 1.15) {
         camera.fov = 38;
         const vTan = Math.tan((camera.fov * Math.PI) / 360);
         const hTan = vTan * aspect;
-        responsiveBaseDist = Math.max(19.2, 5.2 / Math.max(0.18, hTan));
+        responsiveBaseDist = Math.max(16.8, 4.6 / Math.max(0.18, hTan));
         baseCamTarget.set(0, 15.85, 0.24);
       } else {
         // Desktop landscape (1440x900 etc.): cinematic hero scale cleanly below VISIT US / OF HYDERABAD.
         camera.fov = 34;
-        responsiveBaseDist = 19.0;
-        baseCamTarget.set(-2.95, 16.35, 0.22);
+        responsiveBaseDist = 17.6;
+        baseCamTarget.set(0, 16.0, 0.22);
       }
       camera.updateProjectionMatrix();
     }
@@ -934,10 +941,10 @@
     const globeCoreGeo = new THREE.SphereGeometry(R - 0.045, 96, 64);
     const globeCoreMat = new THREE.ShaderMaterial({
       uniforms: {
-        uTopColor: { value: new THREE.Color('#f8f4e9') },
-        uMidColor: { value: new THREE.Color('#f0eee0') },
-        uDeepColor: { value: new THREE.Color('#e3e7d6') },
-        uLimbColor: { value: new THREE.Color('#bcd6c4') },
+        uTopColor: { value: new THREE.Color('#6d8a7c') },
+        uMidColor: { value: new THREE.Color('#38564c') },
+        uDeepColor: { value: new THREE.Color('#142b25') },
+        uLimbColor: { value: new THREE.Color('#86a894') },
         uLightDir: { value: new THREE.Vector3(0.46, 0.78, 0.42).normalize() },
       },
       vertexShader: `
