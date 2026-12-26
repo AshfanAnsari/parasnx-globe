@@ -597,6 +597,45 @@
       .explore-pill{bottom:34px;white-space:nowrap;font-size:11px;padding-left:20px}
       .loc-copy{right:5vw;bottom:92px;font-size:12px}
     }
+
+    /* PARAS / VISIT US reference layout — tight spacing, less empty */
+    body{background:radial-gradient(ellipse 70% 50% at 68% 30%,rgba(190,140,80,.35),transparent 60%),linear-gradient(180deg,#17181a 0%,#3a332a 34%,#4c4234 52%,#14231d 78%,#050d0a 100%)}
+    .top-nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:20px 36px;color:#f3ead8}
+    .nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#f3ead8}
+    .nav-brand img{width:30px;height:30px}
+    .nav-brand b{display:block;font-size:12px;letter-spacing:.14em}
+    .nav-brand small{display:block;font-size:7px;letter-spacing:.28em;opacity:.65;margin-top:2px}
+    .nav-links{display:flex;gap:34px;font-size:9px;letter-spacing:.22em;text-transform:uppercase}
+    .nav-links a{color:rgba(243,234,216,.85);text-decoration:none}
+    .nav-book{border:1px solid rgba(243,234,216,.5);border-radius:999px;padding:8px 16px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#f3ead8;text-decoration:none}
+    .word-paras{position:fixed;top:11vh;left:11vw;z-index:0;font-family:var(--font-condensed);font-weight:500;font-size:11.8vw;line-height:.9;letter-spacing:.01em;color:#f3ead8;transform:scaleX(.84);transform-origin:left top;pointer-events:none;white-space:nowrap}
+    .word-visit{position:fixed;top:37vh;right:3.2vw;z-index:10;text-align:right;pointer-events:none}
+    .word-visit h2{font-family:var(--font-condensed);font-weight:500;font-size:9.3vw;line-height:.9;color:#f3ead8;transform:scaleX(.84);transform-origin:right top;white-space:nowrap}
+    .word-visit p{margin-top:10px;font-size:11px;letter-spacing:.42em;color:rgba(243,234,216,.9)}
+    .side-copy{position:fixed;z-index:10;width:238px;font-size:11px;line-height:1.55;color:rgba(243,234,216,.88);pointer-events:none}
+    .side-copy.left{top:37.5vh;left:6vw}
+    .side-copy.right{top:16.5vh;right:5vw;text-align:right}
+    .side-copy a{display:inline-block;margin-top:10px;color:#f3ead8;text-decoration:none;border-bottom:1px solid rgba(243,234,216,.6);padding-bottom:3px;pointer-events:auto}
+    .craft-badge{position:fixed;left:6.5vw;bottom:21vh;z-index:10;width:96px;height:96px;border:1px solid rgba(243,234,216,.55);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f3ead8;text-align:center;pointer-events:none;background:rgba(10,16,13,.25);backdrop-filter:blur(4px)}
+    .craft-badge b{font-family:var(--font-condensed);font-size:26px;font-weight:500}
+    .craft-badge span{font-size:8px;letter-spacing:.14em;text-transform:uppercase;opacity:.8;line-height:1.5}
+    .bottom-bar{position:fixed;left:36px;right:36px;bottom:26px;z-index:10;display:flex;align-items:flex-end;justify-content:space-between;color:#f3ead8;pointer-events:none}
+    .bottom-loc{font-size:11px;line-height:1.6}
+    .bottom-loc small{display:block;opacity:.65;letter-spacing:.08em}
+    .bottom-num{display:flex;align-items:flex-end;gap:12px;text-align:left}
+    .bottom-num b{font-family:var(--font-condensed);font-size:38px;font-weight:500;line-height:.9}
+    .bottom-num span{font-size:8px;letter-spacing:.2em;text-transform:uppercase;opacity:.75;line-height:1.7}
+    .explore-pill{bottom:24px;background:rgba(20,26,22,.72);color:#f3ead8;border:1px solid rgba(243,234,216,.35);backdrop-filter:blur(10px);text-transform:none;letter-spacing:.02em;font-size:13px;font-weight:500;padding:8px 9px 8px 22px}
+    .explore-pill span:last-child{background:#f3ead8;color:#111;width:32px;height:32px}
+    @media(max-width:640px){
+      .top-nav{padding:16px 18px}.nav-links{display:none}
+      .word-paras{top:9vh;left:5vw;font-size:19vw}
+      .word-visit{top:29vh;right:5vw}.word-visit h2{font-size:14.5vw}.word-visit p{font-size:9px}
+      .side-copy{display:none}.craft-badge{display:none}
+      .bottom-bar{left:18px;right:18px;bottom:100px}.bottom-num span{display:none}
+      .bottom-num b{font-size:28px}
+      .explore-pill{bottom:26px}
+    }
     @media (prefers-reduced-motion: reduce) {
       .drag-hint,
       .cta-btn {
@@ -606,22 +645,16 @@
   </style>
 </head>
 <body>
-  <div class="bg-words">
-    <div class="hero-title-wrap">
-      <h1 class="hero-title">PARAS NX</h1>
-    </div>
-  </div>
-
-  <div class="info-cards">
-    <a class="info-card light" href="https://wa.me/919515232063?text=Hello%20Paras%20NX%2C%20I%20would%20like%20to%20book%20a%20visit." target="_blank" rel="noopener noreferrer" aria-label="Book a visit on WhatsApp">
-      <div class="card-top"><h2>1 Gram<br />Gold</h2><span class="card-icon">&#8599;</span></div>
-      <p>Flagship Showroom</p>
-    </a>
-    <a class="info-card dark" href="https://www.google.com/maps/search/?api=1&amp;query=Paras+NX+Hi+Gold+Begum+Bazar+Hyderabad" target="_blank" rel="noopener noreferrer" aria-label="Get directions">
-      <div class="card-top"><h2>Begum<br />Bazar</h2><span class="card-icon">&#8599;</span></div>
-      <p>Hyderabad</p>
-    </a>
-  </div>
+  <header class="top-nav">
+    <a class="nav-brand" href="#"><img src="./assets/logo.svg" alt="" /><span><b>PARAS NX</b><small>FLAGSHIP SHOWROOM</small></span></a>
+    <nav class="nav-links"><a href="#">Begum Bazar</a><a href="#">Showroom</a><a href="#">Collection</a><a href="#">Heritage</a></nav>
+    <a class="nav-book" href="https://wa.me/919515232063?text=Hello%20Paras%20NX%2C%20I%20would%20like%20to%20book%20a%20visit." target="_blank" rel="noopener noreferrer">Book a Visit</a>
+  </header>
+  <div class="word-paras">PARAS</div>
+  <div class="side-copy left">A flagship jewellery showroom in Begum Bazar, Hyderabad. Discover heritage, craft &amp; 1 gram gold jewellery crafted to perfection.<br /><a href="https://wa.me/919515232063?text=Hello%20Paras%20NX%2C%20I%20would%20like%20to%20book%20a%20visit." target="_blank" rel="noopener noreferrer">Book a visit &rarr;</a></div>
+  <div class="side-copy right">Curated 1 gram gold collections, handcrafted heritage in the historic heart of Hyderabad.</div>
+  <div class="word-visit"><h2>VISIT US</h2><p>OF HYDERABAD</p></div>
+  <div class="craft-badge"><b>100%</b><span>craft &amp;<br />heritage</span></div>
 
   <main>
     <canvas
@@ -632,12 +665,11 @@
     <div class="vignette" aria-hidden="true"></div>
   </main>
 
-  <div class="visit-copy">
-    <h2>Visit us in Hyderabad</h2>
-    <p>Experience the heritage of 1 gram gold jewelry.</p>
+  <div class="bottom-bar">
+    <div class="bottom-loc">Begum Bazar, Hyderabad<small>17.37&deg; N &middot; 78.47&deg; E</small></div>
+    <div class="bottom-num"><b>01</b><span>Flagship Showroom<br />Begum Bazar, Hyderabad</span></div>
   </div>
-  <a class="explore-pill" href="https://www.google.com/maps/search/?api=1&amp;query=Paras+NX+Hi+Gold+Begum+Bazar+Hyderabad" target="_blank" rel="noopener noreferrer"><span>Explore Showroom</span><span>&#8599;</span></a>
-  <div class="loc-copy">Begum Bazar, Hyderabad</div>
+  <a class="explore-pill" href="https://www.google.com/maps/search/?api=1&amp;query=Paras+NX+Hi+Gold+Begum+Bazar+Hyderabad" target="_blank" rel="noopener noreferrer"><span>Explore showroom</span><span>&#8594;</span></a>
 
   <div class="webgl-fallback" id="webgl-fallback" role="alert">
     <div class="fallback-card">
@@ -824,7 +856,7 @@
       } else {
         // Desktop landscape (1440x900 etc.): cinematic hero scale cleanly below VISIT US / OF HYDERABAD.
         camera.fov = 34;
-        responsiveBaseDist = 17.6;
+        responsiveBaseDist = 20.2;
         baseCamTarget.set(0, 16.0, 0.22);
       }
       camera.updateProjectionMatrix();
